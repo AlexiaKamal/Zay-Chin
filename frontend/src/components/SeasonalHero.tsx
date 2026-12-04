@@ -58,7 +58,7 @@ export function SeasonalHero() {
                   ? `မြန်မာ့ဆယ့်နှစ်လ ရာသီစက်ဝန်း • ${monthName}`
                   : `Living Seasons of Myanmar • ${monthName}`}
               </span>
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--color-text)] tracking-tight leading-tight sm:leading-snug">
+              <h1 className="seasonal-hero-greeting text-2xl sm:text-4xl lg:text-5xl text-[var(--color-text)] tracking-tight leading-tight sm:leading-snug">
                 {greeting}
               </h1>
             </div>

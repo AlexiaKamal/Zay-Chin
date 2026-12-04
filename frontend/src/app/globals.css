@@ -61,6 +61,14 @@ html[data-lang="mm"] {
 }
 
 /* Typography: Headings modern serif typeface (Playfair Display / Georgia), others Arial with Myanmar Unicode fallback */
+@font-face {
+  font-family: "NCL Gasdrifo";
+  src: url("/fonts/NCLGasdrifo-Demo.otf") format("opentype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 h1, h2, h3, h4, h5, h6,
 h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
 .font-serif, .font-serif *,
@@ -69,6 +77,13 @@ h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
 h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {
   font-family: "Playfair Display", Georgia, "Times New Roman", "Padauk", "Pyidaungsu", serif !important;
   letter-spacing: -0.01em;
+}
+
+/* Custom display font applied solely to the seasonal hero greeting headline */
+.seasonal-hero-greeting {
+  font-family: "NCL Gasdrifo", "Playfair Display", Georgia, "Padauk", "Pyidaungsu", serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em;
 }
 
 html, body, p, a, button, input, select, textarea, label, li, td, th {
