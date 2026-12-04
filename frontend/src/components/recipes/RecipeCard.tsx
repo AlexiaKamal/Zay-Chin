@@ -208,7 +208,7 @@ export function RecipeCard({
               {addedToPlan ? (
                 <>
                   <CheckIcon className="w-3.5 h-3.5 text-white" />
-                  <span>{language === "mm" ? "ထည့်ပြီး ✓" : "Added ✓"}</span>
+                  <span>{language === "mm" ? "ထည့်ပြီး" : "Added"}</span>
                 </>
               ) : (
                 <>

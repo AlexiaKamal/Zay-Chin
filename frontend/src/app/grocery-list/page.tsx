@@ -4,13 +4,14 @@ import React, { Suspense, useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useApp } from "@/context/AppContext";
-import { 
-  CookingPotIcon, 
-  CalendarIcon, 
-  CoinsIcon, 
-  PlusIcon, 
-  MinusIcon, 
-  SearchIcon 
+import {
+  CookingPotIcon,
+  CalendarIcon,
+  PlusIcon,
+  MinusIcon,
+  SearchIcon,
+  CheckIcon,
+  ShoppingBagIcon
 } from "@/components/ui/Icons";
 
 interface RawRecipeRecord {
@@ -21,6 +22,7 @@ interface RawRecipeRecord {
 }
 import { generateGroceryList } from "@/lib/api";
 import { GroceryListResponse, GroceryItem } from "@/types";
+import { formatGroceryItemUnits, UnitSystem } from "@/lib/unit-conversion";
 import rawRecipes from "@/data/recipes.json";
 
 function GroceryListContent() {
@@ -62,6 +64,21 @@ function GroceryListContent() {
 
   // Copy feedback
   const [copied, setCopied] = useState<boolean>(false);
+
+  // Unit system toggle: Metric (kg/g) vs Myanmar traditional (Viss/Kyattha)
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>("metric");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("zaychin_unit_system");
+    if (saved === "metric" || saved === "myanmar") {
+      setUnitSystem(saved);
+    }
+  }, []);
+
+  const handleUnitSystemChange = (next: UnitSystem) => {
+    setUnitSystem(next);
+    localStorage.setItem("zaychin_unit_system", next);
+  };
 
   // Modal for adding extra dishes to the grocery list
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
@@ -117,7 +134,18 @@ function GroceryListContent() {
 
     let ids = overrideRecipes || [];
 
-    // 1. Prefer localStorage (has latest plan from planner or additions)
+    // 1. Explicit URL ?recipes= parameter takes precedence (e.g. clicking Generate Grocery List from a single recipe)
+    if (ids.length === 0 && paramRecipes) {
+      ids = paramRecipes.split(",").map((s) => s.trim()).filter(Boolean);
+      if (ids.length > 0) {
+        localStorage.setItem("zaychin_grocery_recipes", JSON.stringify(ids));
+        setStep(1);
+        setAtHomeItems({});
+        setHasCelebrated(false);
+      }
+    }
+
+    // 2. Fallback to localStorage (saved plan from planner or manual additions)
     if (ids.length === 0) {
       const savedRecipesRaw = localStorage.getItem("zaychin_grocery_recipes");
       if (savedRecipesRaw) {
@@ -132,11 +160,6 @@ function GroceryListContent() {
       }
     }
 
-    // 2. URL searchParams fallback
-    if (ids.length === 0 && paramRecipes) {
-      ids = paramRecipes.split(",").map((s) => s.trim()).filter(Boolean);
-    }
-
     // 3. Default fallback
     if (ids.length === 0) {
       ids = ["R0001", "R0002", "R0003", "R0004", "R0005"];
@@ -144,11 +167,14 @@ function GroceryListContent() {
 
     let hh = overrideHh || 2;
     if (!overrideHh) {
-      const savedHousehold = localStorage.getItem("zaychin_grocery_household");
-      if (savedHousehold) {
-        hh = parseInt(savedHousehold, 10) || 2;
-      } else if (paramHousehold) {
+      if (paramHousehold) {
         hh = parseInt(paramHousehold, 10) || 2;
+        localStorage.setItem("zaychin_grocery_household", hh.toString());
+      } else {
+        const savedHousehold = localStorage.getItem("zaychin_grocery_household");
+        if (savedHousehold) {
+          hh = parseInt(savedHousehold, 10) || 2;
+        }
       }
     }
 
@@ -195,7 +221,7 @@ function GroceryListContent() {
           if (Array.isArray(parsed) && JSON.stringify(parsed) !== JSON.stringify(recipeIds)) {
             syncAndFetch(parsed);
           }
-        } catch (e) {}
+        } catch (e) { }
       }
     };
 
@@ -249,7 +275,7 @@ function GroceryListContent() {
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) ids = parsed;
-      } catch (e) {}
+      } catch (e) { }
     }
     setRecipeIds(ids);
     fetchGroceryList(ids, householdSize, city);
@@ -325,7 +351,7 @@ function GroceryListContent() {
 
   const handleCopyClipboard = () => {
     if (!groceryList) return;
-    let text = `🛒 Zay Chin (ဈေးခြင်း) — Final Grocery Shopping List (${city}, ${householdSize} Persons)\n`;
+    let text = `Zay Chin (ဈေးခြင်း) — Final Grocery Shopping List (${city}, ${householdSize} Persons)\n`;
     text += `Dishes: ${recipeIds.map((id) => recipeLookup.get(id)?.name_en || id).join(", ")}\n\n`;
 
     groceryList.groups.forEach((g) => {
@@ -333,20 +359,20 @@ function GroceryListContent() {
       if (buyableItems.length === 0) return;
 
       const catName = language === "mm" ? g.category_name_mm : g.category_name_en;
-      text += `📍 [${catName}]\n`;
+      text += `[${catName}]\n`;
       buyableItems.forEach((item) => {
-        const isDone = checkedItems[item.ingredient_id] ? "✓" : "☐";
+        const isDone = checkedItems[item.ingredient_id] ? "[Done]" : "[ ]";
         const name = language === "mm" ? item.name_mm : item.name_en;
-        const buyUnit = item.purchasable_unit_en || `${item.total_quantity} ${item.unit}`;
+        const { buyUnit } = formatGroceryItemUnits(item, unitSystem, language);
         const price = item.retail_package_price_mmk != null ? `${item.retail_package_price_mmk.toLocaleString()} MMK` : "Market Price";
         text += `  ${isDone} ${name} — Buy: ${buyUnit} (${price})\n`;
       });
       text += "\n";
     });
 
-    text += `💰 Final Cashier Out-of-Pocket Cost: ${groceryCostAfterReview.toLocaleString()} MMK\n`;
-    text += `🏠 Pantry Stock Savings: ${pantryStockSavings.toLocaleString()} MMK Saved (Items already at home)\n`;
-    text += `Verified Retail Market Observations • Zero Hallucination\n`;
+    text += `Final Cashier Out-of-Pocket Cost: ${groceryCostAfterReview.toLocaleString()} MMK\n`;
+    text += `Pantry Stock Savings: ${pantryStockSavings.toLocaleString()} MMK Saved (Items already at home)\n`;
+    text += `Verified Retail Market Observations\n`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -368,21 +394,12 @@ function GroceryListContent() {
   }, [recipeSearch, recipeLookup]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-in fade-in duration-300">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5 animate-in fade-in duration-300">
       {/* Header */}
-      <div className="text-center max-w-3xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[var(--color-muted)] text-[var(--color-primary)] border border-[var(--color-border)] shadow-xs">
-          <CoinsIcon className="w-4 h-4 text-[var(--color-primary)]" />
-          <span>{language === "mm" ? "၃ ဆင့် ဈေးဝယ်စာရင်းနှင့် မီးဖိုချောင်အရန် ချွေတာမှု" : "3-Step Smart Grocery & Pantry Savings"}</span>
-        </div>
+      <div className="text-center max-w-3xl mx-auto">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[var(--color-text)] tracking-tight">
           {language === "mm" ? "ဈေးဝယ်စာရင်းနှင့် စတိုးဆိုင် ကုန်ကျစရိတ်" : "Smart Grocery List & Cashier Budget"}
         </h1>
-        <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-          {language === "mm"
-            ? "၁။ ဈေးဝယ်စာရင်း ထုတ်ယူပါ → ၂။ အိမ်တွင်ရှိပြီးသား ပစ္စည်းများကို စစ်ထုတ်ပယ်ဖျက်ပါ → ၃။ မီးဖိုချောင်အရန် ချွေတာနိုင်မှုနှင့် နောက်ဆုံး ကျသင့်ငွေကို တိကျစွာ ရယူပါ။"
-            : "1. Generate grocery list → 2. Review & remove items already at home → 3. Final grocery list with out-of-pocket cost and pantry stock savings."}
-        </p>
       </div>
 
       {/* 3-Step Flow Stepper Navigation */}
@@ -392,16 +409,14 @@ function GroceryListContent() {
           <button
             type="button"
             onClick={() => setStep(1)}
-            className={`p-3 sm:p-4 rounded-2xl text-left transition-all duration-200 border flex items-center gap-3 ${
-              step === 1
+            className={`p-3 sm:p-4 rounded-2xl text-left transition-all duration-200 border flex items-center gap-3 ${step === 1
                 ? "bg-[var(--color-muted)] border-[var(--color-primary)] shadow-sm text-[var(--color-primary)]"
                 : "border-transparent hover:bg-stone-50 text-stone-600"
-            }`}
+              }`}
           >
             <div
-              className={`w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition-colors ${
-                step === 1 ? "bg-[var(--color-primary)] text-white shadow-xs" : "bg-stone-200 text-stone-700"
-              }`}
+              className={`w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition-colors ${step === 1 ? "bg-[var(--color-primary)] text-white shadow-xs" : "bg-stone-200 text-stone-700"
+                }`}
             >
               1
             </div>
@@ -419,16 +434,14 @@ function GroceryListContent() {
           <button
             type="button"
             onClick={() => setStep(2)}
-            className={`p-3 sm:p-4 rounded-2xl text-left transition-all duration-200 border flex items-center gap-3 ${
-              step === 2
+            className={`p-3 sm:p-4 rounded-2xl text-left transition-all duration-200 border flex items-center gap-3 ${step === 2
                 ? "bg-[var(--color-muted)] border-[var(--color-primary)] shadow-sm text-[var(--color-primary)]"
                 : "border-transparent hover:bg-stone-50 text-stone-600"
-            }`}
+              }`}
           >
             <div
-              className={`w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition-colors ${
-                step === 2 ? "bg-[var(--color-primary)] text-white shadow-xs" : "bg-stone-200 text-stone-700"
-              }`}
+              className={`w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition-colors ${step === 2 ? "bg-[var(--color-primary)] text-white shadow-xs" : "bg-stone-200 text-stone-700"
+                }`}
             >
               2
             </div>
@@ -446,16 +459,14 @@ function GroceryListContent() {
           <button
             type="button"
             onClick={() => setStep(3)}
-            className={`p-3 sm:p-4 rounded-2xl text-left transition-all duration-200 border flex items-center gap-3 ${
-              step === 3
+            className={`p-3 sm:p-4 rounded-2xl text-left transition-all duration-200 border flex items-center gap-3 ${step === 3
                 ? "bg-[var(--color-muted)] border-[var(--color-primary)] shadow-sm text-[var(--color-primary)]"
                 : "border-transparent hover:bg-stone-50 text-stone-600"
-            }`}
+              }`}
           >
             <div
-              className={`w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition-colors ${
-                step === 3 ? "bg-[var(--color-primary)] text-white shadow-xs" : "bg-stone-200 text-stone-700"
-              }`}
+              className={`w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition-colors ${step === 3 ? "bg-[var(--color-primary)] text-white shadow-xs" : "bg-stone-200 text-stone-700"
+                }`}
             >
               3
             </div>
@@ -467,6 +478,35 @@ function GroceryListContent() {
                 {language === "mm" ? "နောက်ဆုံး ဈေးဝယ်စာရင်း" : "Final Grocery List"}
               </span>
             </div>
+          </button>
+        </div>
+      </div>
+
+      {/* Unit System Toggle Bar (kg/g <-> Myanmar Viss/Kyattha) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3 border border-[var(--color-border)] shadow-2xs">
+        <span className="text-xs font-bold text-stone-700">
+          {language === "mm" ? "အလေးချိန် ယူနစ်စနစ်" : "Weight Measurement Unit"}
+        </span>
+        <div className="inline-flex items-center p-1 rounded-xl bg-stone-100 border border-stone-200">
+          <button
+            type="button"
+            onClick={() => handleUnitSystemChange("metric")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${unitSystem === "metric"
+                ? "bg-white text-[var(--color-primary)] shadow-xs"
+                : "text-stone-600 hover:text-stone-900"
+              }`}
+          >
+            {language === "mm" ? "ကီလို / ဂရမ် (kg / g)" : "Metric (kg / g)"}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleUnitSystemChange("myanmar")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${unitSystem === "myanmar"
+                ? "bg-white text-[var(--color-primary)] shadow-xs"
+                : "text-stone-600 hover:text-stone-900"
+              }`}
+          >
+            {language === "mm" ? "မြန်မာ (ပိဿာ / ကျပ်သား)" : "Myanmar (Viss / Kyattha)"}
           </button>
         </div>
       </div>
@@ -532,7 +572,7 @@ function GroceryListContent() {
                     className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[var(--color-primary)] font-bold text-xs rounded-xl border border-[var(--color-border)] transition-all active:scale-95 flex items-center gap-1"
                   >
                     <PlusIcon className="w-3.5 h-3.5" />
-                    <span>{language === "mm" ? "+ ဟင်းလျာ ထည့်မည်" : "+ Add Dish"}</span>
+                    <span>{language === "mm" ? "ဟင်းလျာ ထည့်မည်" : "Add Dish"}</span>
                   </button>
                   <button
                     type="button"
@@ -584,7 +624,7 @@ function GroceryListContent() {
                 className="w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-sm text-white shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 hover:opacity-95"
                 style={{ backgroundColor: "var(--color-primary)" }}
               >
-                <span>{language === "mm" ? "အိမ်ရှိပစ္စည်းများ စစ်ဆေးဖယ်ထုတ်ရန် (အဆင့် ၂ သို့) →" : "Review At-Home Items (Proceed to Step 2) →"}</span>
+                <span>{language === "mm" ? "အိမ်ရှိပစ္စည်းများ စစ်ဆေးဖယ်ထုတ်ရန် (အဆင့် ၂)" : "Review At-Home Items (Proceed to Step 2)"}</span>
               </button>
             </div>
           </div>
@@ -599,8 +639,8 @@ function GroceryListContent() {
           {/* Review Instructions Banner */}
           <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[var(--color-border)] shadow-md space-y-4">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center text-2xl shrink-0 shadow-2xs">
-                🏠
+              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 shadow-2xs">
+                <ShoppingBagIcon className="w-6 h-6" />
               </div>
               <div className="space-y-1">
                 <h3 className="text-base sm:text-lg font-extrabold text-stone-900">
@@ -649,7 +689,7 @@ function GroceryListContent() {
                 onClick={() => setStep(1)}
                 className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 font-bold text-xs"
               >
-                ← {language === "mm" ? "ဟင်းလျာများ ပြန်လည်ရွေးရန်" : "Back to Recipes"}
+                {language === "mm" ? "ဟင်းလျာများ ပြန်လည်ရွေးရန်" : "Back to Recipes"}
               </button>
               <button
                 type="button"
@@ -657,7 +697,7 @@ function GroceryListContent() {
                 className="w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-sm text-white shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 hover:opacity-95"
                 style={{ backgroundColor: "var(--color-primary)" }}
               >
-                <span>{language === "mm" ? "အတည်ပြုပြီး နောက်ဆုံး ဈေးဝယ်စာရင်း ထုတ်မည် (အဆင့် ၃ သို့) →" : "Confirm & View Final Grocery List (Step 3) →"}</span>
+                <span>{language === "mm" ? "အတည်ပြုပြီး နောက်ဆုံး ဈေးဝယ်စာရင်း ထုတ်မည် (အဆင့် ၃)" : "Confirm & View Final Grocery List (Step 3)"}</span>
               </button>
             </div>
           </div>
@@ -679,16 +719,13 @@ function GroceryListContent() {
                     {group.items.map((item) => {
                       const isSittingAtHome = !!atHomeItems[item.ingredient_id];
                       const itemName = language === "mm" ? item.name_mm : item.name_en;
-                      const buyUnit = language === "mm"
-                        ? (item.purchasable_unit_mm || `${item.purchasable_quantity || item.total_quantity} ${item.unit}`)
-                        : (item.purchasable_unit_en || `${item.purchasable_quantity || item.total_quantity} ${item.unit}`);
+                      const { buyUnit, neededWeight } = formatGroceryItemUnits(item, unitSystem, language);
 
                       return (
                         <div
                           key={item.ingredient_id}
-                          className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
-                            isSittingAtHome ? "bg-amber-50/30" : "hover:bg-stone-50/50"
-                          }`}
+                          className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${isSittingAtHome ? "bg-amber-50/30" : "hover:bg-stone-50/50"
+                            }`}
                         >
                           <div className="flex items-start gap-3 min-w-0">
                             <input
@@ -701,17 +738,19 @@ function GroceryListContent() {
                             <div className="space-y-0.5">
                               <label
                                 htmlFor={`athome_${item.ingredient_id}`}
-                                className={`text-sm font-bold cursor-pointer transition-all ${
-                                  isSittingAtHome ? "text-stone-500 line-through" : "text-stone-900"
-                                }`}
+                                className={`text-sm font-bold cursor-pointer transition-all ${isSittingAtHome ? "text-stone-500 line-through" : "text-stone-900"
+                                  }`}
                               >
                                 {itemName}
                               </label>
-                              <div className="text-xs text-stone-500 flex items-center gap-2">
-                                <span>🛒 Buy Pack: {buyUnit}</span>
+                              <div className="text-xs text-stone-500 flex flex-wrap items-center gap-2">
+                                <span>
+                                  {language === "mm" ? "ဝယ်ရန်:" : "Buy:"} {buyUnit}
+                                  {neededWeight ? ` (${language === "mm" ? "လိုအပ်ချက်" : "Need"}: ${neededWeight})` : ""}
+                                </span>
                                 {item.is_pantry_staple && (
                                   <span className="text-[10px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-bold">
-                                    🏠 Pantry Staple
+                                    Pantry Staple
                                   </span>
                                 )}
                               </div>
@@ -821,14 +860,14 @@ function GroceryListContent() {
                 onClick={() => setStep(2)}
                 className="px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700 text-xs font-bold transition-all"
               >
-                ← {language === "mm" ? "အိမ်ရှိပစ္စည်းများ ပြန်လည်စစ်ရန်" : "Review Again"}
+                {language === "mm" ? "အိမ်ရှိပစ္စည်းများ ပြန်လည်စစ်ရန်" : "Review Again"}
               </button>
               <button
                 type="button"
                 onClick={handleCopyClipboard}
                 className="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs rounded-xl transition-all active:scale-95 flex items-center gap-1.5"
               >
-                <span>{copied ? "✓" : "📋"}</span>
+                {copied && <CheckIcon className="w-3.5 h-3.5 text-emerald-700" />}
                 <span>{copied ? (language === "mm" ? "ကူးယူပြီး!" : "Copied!") : (language === "mm" ? "ကူးယူမည်" : "Copy List")}</span>
               </button>
               <button
@@ -836,7 +875,6 @@ function GroceryListContent() {
                 onClick={handlePrint}
                 className="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs rounded-xl transition-all active:scale-95 flex items-center gap-1.5"
               >
-                <span>🖨️</span>
                 <span>{language === "mm" ? "ပုံနှိပ် / PDF" : "Print / PDF"}</span>
               </button>
               <button
@@ -845,7 +883,6 @@ function GroceryListContent() {
                 className="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-red-600 text-xs font-bold rounded-xl transition-all flex items-center gap-1 active:scale-95"
                 title={language === "mm" ? "အမှတ်အသားများ ဖျက်မည်" : "Reset checks"}
               >
-                <span>↺</span>
                 <span>{language === "mm" ? "အမှတ်အသားများ ဖျက်မည်" : "Reset checks"}</span>
               </button>
             </div>
@@ -892,16 +929,13 @@ function GroceryListContent() {
                       {groupBuyableItems.map((item) => {
                         const isChecked = !!checkedItems[item.ingredient_id];
                         const itemName = language === "mm" ? item.name_mm : item.name_en;
-                        const buyUnit = language === "mm"
-                          ? (item.purchasable_unit_mm || `${item.purchasable_quantity || item.total_quantity} ${item.unit}`)
-                          : (item.purchasable_unit_en || `${item.purchasable_quantity || item.total_quantity} ${item.unit}`);
+                        const { buyUnit, neededWeight } = formatGroceryItemUnits(item, unitSystem, language);
 
                         return (
                           <div
                             key={item.ingredient_id}
-                            className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
-                              isChecked ? "bg-stone-50/70" : "hover:bg-[var(--color-muted)]/15"
-                            }`}
+                            className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${isChecked ? "bg-stone-50/70" : "hover:bg-[var(--color-muted)]/15"
+                              }`}
                           >
                             <div className="flex items-start gap-3.5 min-w-0 flex-1">
                               <input
@@ -914,16 +948,20 @@ function GroceryListContent() {
                               <div className="space-y-1">
                                 <span
                                   onClick={() => toggleCheck(item.ingredient_id)}
-                                  className={`text-sm sm:text-base font-bold cursor-pointer transition-all ${
-                                    isChecked ? "line-through text-stone-400" : "text-stone-900"
-                                  }`}
+                                  className={`text-sm sm:text-base font-bold cursor-pointer transition-all ${isChecked ? "line-through text-stone-400" : "text-stone-900"
+                                    }`}
                                 >
                                   {itemName}
                                 </span>
                                 <div className="text-xs text-stone-600 flex flex-wrap items-center gap-2">
                                   <span className="font-semibold text-[var(--color-primary)] bg-[var(--color-muted)]/40 px-2 py-0.5 rounded-md border border-[var(--color-border)]">
-                                    🛒 Buy: <strong>{buyUnit}</strong>
+                                    {language === "mm" ? "ဝယ်ရန်:" : "Buy:"} <strong>{buyUnit}</strong>
                                   </span>
+                                  {neededWeight && (
+                                    <span className="text-stone-500 text-[11px] font-medium">
+                                      ({language === "mm" ? "လိုအပ်ချက်" : "Need"}: {neededWeight})
+                                    </span>
+                                  )}
                                   {item.package_description_en && (
                                     <span className="text-stone-400 text-[11px] italic">
                                       ({language === "mm" ? item.package_description_mm : item.package_description_en})
@@ -962,8 +1000,8 @@ function GroceryListContent() {
       {showCelebration && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-300">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-5 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-800 text-3xl mx-auto flex items-center justify-center animate-bounce shadow-md">
-              🎉
+            <div className="w-16 h-16 rounded-full bg-[var(--color-muted)] text-[var(--color-primary)] mx-auto flex items-center justify-center animate-bounce shadow-md">
+              <CheckIcon className="w-8 h-8" />
             </div>
             <div className="space-y-2">
               <span className="text-xs font-bold uppercase tracking-widest text-[var(--color-primary)] block">
@@ -999,12 +1037,12 @@ function GroceryListContent() {
                 {language === "mm" ? "ပိတ်မည်" : "Close"}
               </button>
               <Link
-                href="/planner"
+                href="/planner?view=week#weekly-schedule"
                 className="w-full py-3 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md hover:opacity-95"
                 style={{ backgroundColor: "var(--color-primary)" }}
               >
-                <CalendarIcon className="w-4 h-4" />
-                <span>{language === "mm" ? "အပတ်စဉ် ဇယားသို့" : "Back to Planner"}</span>
+                <CookingPotIcon className="w-4 h-4" />
+                <span>{language === "mm" ? "အပတ်စဉ် ဟင်းချက်နည်းများ ကြည့်မည်" : "Show Recipes of the Week"}</span>
               </Link>
             </div>
           </div>
@@ -1059,11 +1097,10 @@ function GroceryListContent() {
                       type="button"
                       disabled={isAlreadyAdded}
                       onClick={() => handleAddRecipe(cand.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                        isAlreadyAdded
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${isAlreadyAdded
                           ? "bg-stone-100 text-stone-400 cursor-not-allowed"
                           : "text-white active:scale-95 shadow-2xs hover:opacity-90"
-                      }`}
+                        }`}
                       style={!isAlreadyAdded ? { backgroundColor: "var(--color-primary)" } : {}}
                     >
                       {isAlreadyAdded ? (language === "mm" ? "ထည့်ပြီး" : "Added") : (language === "mm" ? "+ ထည့်မည်" : "+ Add")}

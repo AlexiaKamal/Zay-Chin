@@ -267,8 +267,8 @@ export function getMyanmarCalendarInfo(inputDate?: Date | string | null): Myanma
   } else if (typeof inputDate === "string" && inputDate.trim() !== "") {
     date = new Date(inputDate);
   } else {
-    // Current live date
-    date = new Date();
+    // Deterministic baseline for SSR/prerender; client ThemeProvider supplies live new Date() in useEffect
+    date = new Date("2026-10-20T12:00:00Z");
   }
 
   // Adjust for Myanmar timezone (+06:30)

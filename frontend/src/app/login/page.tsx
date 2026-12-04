@@ -168,7 +168,6 @@ export default function LoginPage() {
   const mealPrefOptions = [
     {
       id: "curry",
-      icon: "🍲",
       label_en: "Curries & Braised Dishes",
       label_mm: "ဆီပြန်ဟင်းနှင့် ဟင်းချက်များ",
       desc_en: "Chicken, pork, fish and rich home curries",
@@ -176,7 +175,6 @@ export default function LoginPage() {
     },
     {
       id: "soup",
-      icon: "🥣",
       label_en: "Soups & Clear Broths",
       label_mm: "ဟင်းချိုနှင့် ချဉ်ရည်ဟင်းများ",
       desc_en: "Roselle leaf, bottle gourd and refreshing broths",
@@ -184,7 +182,6 @@ export default function LoginPage() {
     },
     {
       id: "salad",
-      icon: "🥗",
       label_en: "Fresh Salads (Thoke)",
       label_mm: "ရိုးရာ အသုပ်စုံများ",
       desc_en: "Rice salad, tomato, pennywort and vibrant salads",
@@ -192,7 +189,6 @@ export default function LoginPage() {
     },
     {
       id: "fried",
-      icon: "🍳",
       label_en: "Fried & Stir-Fries",
       label_mm: "အကြော်အလှော်နှင့် ထမင်းကြော်",
       desc_en: "Fried rice, noodles, crispy golden fritters",
@@ -200,7 +196,6 @@ export default function LoginPage() {
     },
     {
       id: "healthy",
-      icon: "🥦",
       label_en: "Healthy & Vegetarian",
       label_mm: "ကျန်းမာရေးနှင့် သက်သတ်လွတ်",
       desc_en: "Low oil, fiber-rich vegetables, steamed pulses",
@@ -208,7 +203,6 @@ export default function LoginPage() {
     },
     {
       id: "noodles",
-      icon: "🍜",
       label_en: "Noodles & Traditional Snacks",
       label_mm: "ခေါက်ဆွဲနှင့် ရိုးရာမုန့်များ",
       desc_en: "Mohinga, coconut noodles, Shan noodles",
@@ -217,7 +211,7 @@ export default function LoginPage() {
   ];
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-8 sm:py-16 space-y-6">
+    <div className="max-w-xl mx-auto px-4 py-6 sm:py-10 space-y-5">
       {/* Header Logo */}
       <div className="text-center space-y-2">
         <div
@@ -327,7 +321,7 @@ export default function LoginPage() {
             className="w-full py-3.5 mt-2 rounded-xl text-white font-bold text-sm shadow-md transition-all active:scale-98"
             style={{ backgroundColor: "var(--color-primary)" }}
           >
-            {language === "mm" ? "အကောင့်ဝင်မည် →" : "Log In →"}
+            {language === "mm" ? "အကောင့်ဝင်မည်" : "Log In"}
           </button>
         </form>
       )}
@@ -565,8 +559,8 @@ export default function LoginPage() {
                 {[
                   {
                     id: "easy" as const,
-                    tag: "🟢 Easy",
-                    tag_mm: "🟢 လွယ်ကူမြန်ဆန်",
+                    tag: "Easy",
+                    tag_mm: "လွယ်ကူမြန်ဆန်",
                     time: "≤ 25 mins",
                     time_mm: "၂၅ မိနစ်အတွင်း",
                     desc_en: "Quick stir-fries, fresh salads, simple soups & egg dishes",
@@ -574,8 +568,8 @@ export default function LoginPage() {
                   },
                   {
                     id: "medium" as const,
-                    tag: "🟡 Medium",
-                    tag_mm: "🟡 အလယ်အလတ်",
+                    tag: "Medium",
+                    tag_mm: "အလယ်အလတ်",
                     time: "25 – 45 mins",
                     time_mm: "၂၅ မှ ၄၅ မိနစ်",
                     desc_en: "Standard Myanmar poultry, fish curries, and coconut noodles",
@@ -583,8 +577,8 @@ export default function LoginPage() {
                   },
                   {
                     id: "hard" as const,
-                    tag: "🔴 Hard / Elaborate",
-                    tag_mm: "🔴 အချိန်ယူချက်ရသော ဟင်းများ",
+                    tag: "Hard / Elaborate",
+                    tag_mm: "အချိန်ယူချက်ရသော ဟင်းများ",
                     time: "45+ mins",
                     time_mm: "၄၅ မိနစ်ထက်ကျော်",
                     desc_en: "Slow-simmered beef, mutton curries, Danbauk biryani & rich broths",
@@ -592,8 +586,8 @@ export default function LoginPage() {
                   },
                   {
                     id: "any" as const,
-                    tag: "⚪ Any Time",
-                    tag_mm: "⚪ အချိန်မရွေး အဆင်ပြေသည်",
+                    tag: "Any Time",
+                    tag_mm: "အချိန်မရွေး အဆင်ပြေသည်",
                     time: "All recipes",
                     time_mm: "ဟင်းလျာအားလုံး",
                     desc_en: "Show all dishes regardless of cooking duration",
@@ -672,21 +666,20 @@ export default function LoginPage() {
                           : "border-stone-200 bg-white hover:border-stone-300"
                       }`}
                     >
-                      <div className="flex items-start justify-between">
-                        <div className="text-2xl mb-1.5">{opt.icon}</div>
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-extrabold text-xs sm:text-sm text-stone-900">
+                          {language === "mm" ? opt.label_mm : opt.label_en}
+                        </h4>
                         {isSelected && (
                           <span
-                            className="w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-xs"
+                            className="w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-xs shrink-0"
                             style={{ backgroundColor: "var(--color-primary)" }}
                           >
                             ✓
                           </span>
                         )}
                       </div>
-                      <h4 className="font-extrabold text-xs sm:text-sm text-stone-900">
-                        {language === "mm" ? opt.label_mm : opt.label_en}
-                      </h4>
-                      <p className="text-[11px] text-stone-500 line-clamp-1 mt-0.5">
+                      <p className="text-[11px] text-stone-500 line-clamp-1 mt-1">
                         {language === "mm" ? opt.desc_mm : opt.desc_en}
                       </p>
                     </button>
@@ -704,7 +697,7 @@ export default function LoginPage() {
                 onClick={handlePrevStep}
                 className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-stone-200 text-stone-700 hover:bg-stone-50 transition-all"
               >
-                {language === "mm" ? "← ရှေ့သို့" : "← Back"}
+                {language === "mm" ? "ရှေ့သို့" : "Back"}
               </button>
             ) : (
               <div />
@@ -721,8 +714,8 @@ export default function LoginPage() {
                   ? "အကောင့်ပြီးမြောက်မည် ✓"
                   : "Finish & Start Cooking ✓"
                 : language === "mm"
-                ? "ရှေ့သို့ဆက်သွားမည် →"
-                : "Next →"}
+                ? "ရှေ့သို့ဆက်သွားမည်"
+                : "Next"}
             </button>
           </div>
         </div>

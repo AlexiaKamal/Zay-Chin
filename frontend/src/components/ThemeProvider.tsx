@@ -1,9 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
+import React, { createContext, useContext, useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { SeasonalTheme, MyanmarCalendarInfo } from "@/types/theme";
 import { resolveActiveTheme, getAllThemes } from "@/themes/theme-resolver";
 import { applyThemeVariables } from "@/lib/color-utils";
+
+const emptySubscribe = () => () => {};
+const SSR_THEME_RESULT = resolveActiveTheme({});
 
 interface ThemeContextType {
   theme: SeasonalTheme;
@@ -23,10 +26,12 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [previewThemeId, setPreviewThemeIdState] = useState<string | null>(null);
   const [previewDate, setPreviewDateState] = useState<string | null>(null);
+  const [liveDate, setLiveDate] = useState<Date | null>(null);
   const [mounted, setMounted] = useState(false);
 
-  // Initialize from session storage if present (developer preview persistence)
+  // Initialize live client date & session storage preview persistence after hydration
   useEffect(() => {
+    setLiveDate(new Date());
     try {
       const savedTheme = sessionStorage.getItem("zaychin_preview_theme");
       const savedDate = sessionStorage.getItem("zaychin_preview_date");
@@ -36,6 +41,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       // ignore in environments without sessionStorage
     }
     setMounted(true);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        setLiveDate(new Date());
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
   }, []);
 
   const setPreviewThemeId = (id: string | null) => {
@@ -62,10 +75,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // Resolve active theme with memoization
   const resolved = useMemo(() => {
     return resolveActiveTheme({
-      date: previewDate || undefined,
+      date: previewDate || liveDate || undefined,
       overrideThemeId: previewThemeId,
     });
-  }, [previewDate, previewThemeId]);
+  }, [previewDate, liveDate, previewThemeId]);
 
   // Apply CSS variables smoothly whenever resolved theme changes
   useEffect(() => {
@@ -100,5 +113,24 @@ export function useTheme() {
   if (!context) {
     throw new Error("useTheme must be used within a ThemeProvider");
   }
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  // Ensure hydration inside Suspense boundaries always matches SSR theme/calendar
+  if (!isClient) {
+    return {
+      ...context,
+      theme: SSR_THEME_RESULT.theme,
+      calendar: SSR_THEME_RESULT.calendar,
+      isOverridden: SSR_THEME_RESULT.isOverridden,
+      reason: SSR_THEME_RESULT.reason,
+      previewThemeId: null,
+      previewDate: null,
+    };
+  }
+
   return context;
 }

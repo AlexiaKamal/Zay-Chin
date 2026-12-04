@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useTheme } from "./ThemeProvider";
 import { useApp } from "@/context/AppContext";
-import { SparklesIcon, CalendarIcon, ChevronRightIcon, XIcon } from "./ui/Icons";
+import { SparklesIcon, CalendarIcon, XIcon } from "./ui/Icons";
 
 export function FestivalBanner() {
   const { theme, calendar, isOverridden } = useTheme();
@@ -53,7 +53,6 @@ export function FestivalBanner() {
               className="inline-flex items-center gap-1 font-bold text-[var(--color-primary)] hover:underline text-xs"
             >
               <span>{language === "mm" ? "ပွဲတော်ဟင်းလျာများ ကြည့်မည်" : "Explore Festival Recipes"}</span>
-              <ChevronRightIcon className="w-3.5 h-3.5" />
             </Link>
 
             <button

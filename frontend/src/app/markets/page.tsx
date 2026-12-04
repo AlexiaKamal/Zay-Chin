@@ -153,7 +153,7 @@ export default function MarketsPage() {
   }, [userLocation, selectedMarket]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-in fade-in duration-300">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5 animate-in fade-in duration-300">
       {/* Header */}
       <div className="space-y-3 text-center max-w-3xl mx-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[var(--color-muted)] text-[var(--color-primary)] border border-[var(--color-border)] shadow-xs">
@@ -199,8 +199,8 @@ export default function MarketsPage() {
       {/* User Location Control Bar */}
       <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[var(--color-border)] shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[var(--color-muted)] text-[var(--color-primary)] flex items-center justify-center font-bold text-xl shrink-0 shadow-xs">
-            📍
+          <div className="w-11 h-11 rounded-2xl bg-[var(--color-muted)] text-[var(--color-primary)] flex items-center justify-center shrink-0 shadow-xs">
+            <MapPinIcon className="w-5 h-5 text-[var(--color-primary)]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -211,9 +211,11 @@ export default function MarketsPage() {
                 {userLocation.label || `${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`}
               </span>
             </div>
-            <p className="text-xs text-stone-500 mt-0.5">
-              {locationStatus || (language === "mm" ? "အနီးဆုံး ဈေးများကို တိကျစွာ တွက်ချက်ရန် GPS တည်နေရာကို ရယူပါ။" : "Acquire GPS for real-time proximity and turn-by-turn routing.")}
-            </p>
+            {locationStatus && (
+              <p className="text-xs text-stone-500 mt-0.5">
+                {locationStatus}
+              </p>
+            )}
           </div>
         </div>
 
@@ -254,15 +256,15 @@ export default function MarketsPage() {
                   ? "တည်နေရာ ရှာနေသည်..."
                   : "Locating..."
                 : language === "mm"
-                ? "📍 ကျွန်ုပ်၏ GPS ရယူမည်"
-                : "📍 Detect My Location"}
+                ? "ကျွန်ုပ်၏ GPS ရယူမည်"
+                : "Detect My Location"}
             </span>
           </button>
         </div>
       </div>
 
       {/* Main Grid: Interactive Route & Map Panel (Left) + Market Selector (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Column: Route Details & Visual Map */}
         <div className="lg:col-span-7 space-y-6">
           {/* Active Route Details Card */}
@@ -291,19 +293,16 @@ export default function MarketsPage() {
               {/* Travel Time by Mode */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 text-center space-y-1">
-                  <span className="text-lg block">🚗</span>
                   <span className="text-[10px] uppercase font-bold text-stone-500 block">Driving / Taxi</span>
-                  <span className="text-sm font-extrabold text-stone-900">~{routeDetails.driveTimeMin} mins</span>
+                  <span className="text-sm font-extrabold text-stone-900 block">~{routeDetails.driveTimeMin} mins</span>
                 </div>
                 <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 text-center space-y-1">
-                  <span className="text-lg block">🚌</span>
                   <span className="text-[10px] uppercase font-bold text-stone-500 block">YBS / Bus</span>
-                  <span className="text-sm font-extrabold text-stone-900">~{routeDetails.busTimeMin} mins</span>
+                  <span className="text-sm font-extrabold text-stone-900 block">~{routeDetails.busTimeMin} mins</span>
                 </div>
                 <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 text-center space-y-1">
-                  <span className="text-lg block">🚶</span>
                   <span className="text-[10px] uppercase font-bold text-stone-500 block">Walking</span>
-                  <span className="text-sm font-extrabold text-stone-900">~{routeDetails.walkTimeMin} mins</span>
+                  <span className="text-sm font-extrabold text-stone-900 block">~{routeDetails.walkTimeMin} mins</span>
                 </div>
               </div>
 
@@ -321,7 +320,7 @@ export default function MarketsPage() {
                 <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-stone-200 shadow-md text-xs font-bold text-stone-800 flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping" />
                   <span>
-                    {userLocation.label || "You"} ➔ {selectedMarket.name.split(" ")[0]} ({routeDetails.distKm} km)
+                    {userLocation.label || "You"} to {selectedMarket.name.split(" ")[0]} ({routeDetails.distKm} km)
                   </span>
                 </div>
               </div>
@@ -335,7 +334,7 @@ export default function MarketsPage() {
                   className="w-full py-3 px-5 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-95 hover:opacity-95"
                   style={{ backgroundColor: "var(--color-primary)" }}
                 >
-                  <span>🧭</span>
+                  <MapPinIcon className="w-4 h-4" />
                   <span>
                     {language === "mm"
                       ? "Google Maps တွင် တိုက်ရိုက် လမ်းညွှန်ကြည့်မည် (Turn-by-Turn)"
@@ -417,7 +416,7 @@ export default function MarketsPage() {
                         <span>{m.recorded_price_observations_count} observations</span>
                       </div>
                       <span className="text-[11px] font-bold text-[var(--color-primary)] hover:underline">
-                        {isSelected ? "Currently Viewing ➔" : "Select Route ➔"}
+                        {isSelected ? "Currently Viewing" : "Select Route"}
                       </span>
                     </div>
                   </div>
@@ -426,13 +425,6 @@ export default function MarketsPage() {
             </div>
           )}
         </div>
-      </div>
-
-      {/* Transparency Note */}
-      <div className="p-5 bg-white border border-[var(--color-border)] rounded-3xl text-xs text-stone-500 text-center max-w-2xl mx-auto leading-relaxed shadow-xs">
-        {language === "mm"
-          ? "ဈေးခြင်း သည် အမှန်တကယ် စစ်တမ်းကောက်ယူထားသော ဈေးကွက်တည်နေရာများနှင့် တိုက်ရိုက် လမ်းကြောင်းများကိုသာ ဖော်ပြပြီး အတည်မပြုနိုင်သော ဈေးဆိုင်တည်နေရာများအား မုသားဖြင့် ထည့်သွင်းခြင်း မပြုပါ။"
-          : "Zero-Hallucination Policy: Zay Chin computes genuine routes to verified wholesale commodity exchanges and published retail outlets in Yangon and Mandalay."}
       </div>
     </div>
   );

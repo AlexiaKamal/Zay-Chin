@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
@@ -8,7 +8,9 @@ import {
   CookingPotIcon,
   GlobeIcon,
   MapPinIcon,
-  MenuIcon,
+  CalendarIcon,
+  ShoppingBagIcon,
+  StoreIcon,
   XIcon,
   SparklesIcon,
   UserIcon,
@@ -17,179 +19,246 @@ import {
 export function Navbar() {
   const { language, setLanguage, city, setCity, t, userProfile } = useApp();
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const navLinks = [
-    { href: "/", label: t.nav_home },
-    { href: "/recipes", label: t.nav_recipes },
-    { href: "/planner", label: t.nav_planner },
-    { href: "/grocery-list", label: t.nav_grocery },
-    { href: "/markets", label: t.nav_markets },
+  // Close sidebar on Escape key
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [sidebarOpen]);
+
+  const sidebarLinks = [
+    { href: "/recipes", label: t.nav_recipes, icon: CookingPotIcon },
+    { href: "/planner", label: t.nav_planner, icon: CalendarIcon },
+    { href: "/grocery-list", label: t.nav_grocery, icon: ShoppingBagIcon },
+    { href: "/markets", label: t.nav_markets, icon: StoreIcon },
+    { href: "/about", label: t.nav_about, icon: SparklesIcon },
   ];
 
+  const isHomeActive = pathname === "/";
+
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo & Brand */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div
-              className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform"
-              style={{ backgroundColor: "var(--color-primary)" }}
-            >
-              <CookingPotIcon className="w-6 h-6 text-amber-200" />
-            </div>
-            <div>
-              <span className="font-extrabold text-xl tracking-tight text-stone-900 group-hover:text-[var(--color-primary)] transition-colors">
-                {language === "mm" ? "ဈေးခြင်း" : "Zay Chin"}
-              </span>
-              <span className="hidden sm:inline-block ml-1.5 px-2 py-0.5 text-xs font-semibold rounded-full bg-[var(--color-muted)] text-[var(--color-primary)] border border-[var(--color-border)]">
-                {language === "mm" ? "မြန်မာ့အစားအစာ" : "Myanmar Culinary"}
-              </span>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
-            {navLinks.map((link) => {
-              const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                    isActive
-                      ? "bg-[var(--color-muted)] text-[var(--color-primary)] shadow-2xs"
-                      : "text-stone-600 hover:text-stone-900 hover:bg-stone-50"
-                  }`}
+    <>
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[var(--color-border)] transition-all">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 gap-2 sm:gap-3">
+            {/* Left: Brand + Home Link */}
+            <div className="flex items-center gap-2 sm:gap-5 min-w-0">
+              <Link href="/" className="flex items-center gap-2 group shrink-0">
+                <div
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform"
+                  style={{ backgroundColor: "var(--color-primary)" }}
                 >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
+                  <CookingPotIcon className="w-5 h-5 sm:w-6 sm:h-6 text-amber-200" />
+                </div>
+                <span className="font-extrabold text-base sm:text-xl tracking-tight text-stone-900 group-hover:text-[var(--color-primary)] transition-colors hidden xs:inline sm:inline">
+                  {language === "mm" ? "ဈေးခြင်း" : "Zay Chin"}
+                </span>
+              </Link>
 
-          {/* Controls: City & Language & Profile */}
-          <div className="hidden sm:flex items-center gap-3">
-            {/* City Selector */}
-            <div className="flex items-center bg-stone-100 rounded-xl p-1 border border-stone-200 text-xs">
-              <MapPinIcon className="w-3.5 h-3.5 text-stone-500 ml-1.5 mr-1" />
-              <button
-                type="button"
-                onClick={() => setCity("Yangon")}
-                className={`px-2.5 py-1 rounded-lg transition-all font-bold ${
-                  city === "Yangon"
-                    ? "bg-white text-[var(--color-primary)] shadow-2xs"
-                    : "text-stone-600 hover:text-stone-900"
+              <Link
+                href="/"
+                className={`relative px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors shrink-0 ${
+                  isHomeActive
+                    ? "text-[var(--color-primary)]"
+                    : "text-stone-600 hover:text-[var(--color-primary)]"
                 }`}
               >
-                {t.city_yangon}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCity("Mandalay")}
-                className={`px-2.5 py-1 rounded-lg transition-all font-bold ${
-                  city === "Mandalay"
-                    ? "bg-white text-[var(--color-primary)] shadow-2xs"
-                    : "text-stone-600 hover:text-stone-900"
-                }`}
-              >
-                {t.city_mandalay}
-              </button>
+                <span>{t.nav_home}</span>
+                {isHomeActive && (
+                  <span
+                    className="absolute left-1.5 right-1.5 -bottom-0.5 h-0.5 rounded-full"
+                    style={{ backgroundColor: "var(--color-primary)" }}
+                  />
+                )}
+              </Link>
             </div>
 
-            {/* Language Switcher */}
-            <button
-              type="button"
-              onClick={() => setLanguage(language === "en" ? "mm" : "en")}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-bold bg-white text-stone-700 hover:bg-stone-50 transition-colors shadow-2xs"
-              title="Switch language / ဘာသာစကားပြောင်းရန်"
-            >
-              <GlobeIcon className="w-3.5 h-3.5 text-[var(--color-primary)]" />
-              <span>{language === "en" ? "မြန်မာ" : "English"}</span>
-            </button>
+            {/* Right: Language Toggle, Profile, and '=' Sidebar Trigger */}
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+              {/* Language Toggle */}
+              <button
+                type="button"
+                onClick={() => setLanguage(language === "en" ? "mm" : "en")}
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-[var(--color-border)] text-xs font-bold bg-white text-stone-700 hover:bg-stone-50 transition-colors shadow-2xs"
+                title="Switch language / ဘာသာစကားပြောင်းရန်"
+              >
+                <GlobeIcon className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+                <span>{language === "en" ? "မြန်မာ" : "English"}</span>
+              </button>
 
-            {/* User Profile or Login */}
-            <Link
-              href={userProfile.isLoggedIn ? "/profile" : "/login"}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-muted)] text-[var(--color-primary)] hover:opacity-90 transition-all shadow-2xs hover:scale-105 active:scale-95 text-xs font-bold"
-              title={userProfile.isLoggedIn ? userProfile.name : "Sign In / Login"}
-            >
-              <UserIcon className="w-4 h-4 text-[var(--color-primary)]" />
-              <span className="max-w-[70px] truncate">{userProfile.isLoggedIn ? userProfile.name : "Login"}</span>
-            </Link>
-          </div>
+              {/* Profile / Login */}
+              <Link
+                href={userProfile.isLoggedIn ? "/profile" : "/login"}
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-muted)] text-[var(--color-primary)] hover:opacity-90 transition-all shadow-2xs text-xs font-bold"
+                title={userProfile.isLoggedIn ? userProfile.name : "Sign In / Login"}
+              >
+                <UserIcon className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+                <span className="max-w-[56px] sm:max-w-[80px] truncate">
+                  {userProfile.isLoggedIn ? userProfile.name : "Login"}
+                </span>
+              </Link>
 
-          {/* Mobile menu button */}
-          <div className="flex sm:hidden items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLanguage(language === "en" ? "mm" : "en")}
-              className="p-2 text-stone-600 hover:text-stone-900"
-            >
-              <span className="text-xs font-bold px-2 py-1 bg-stone-100 rounded-lg">
-                {language === "en" ? "MM" : "EN"}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-100"
-              aria-label="Open menu"
-            >
-              {mobileMenuOpen ? <XIcon className="w-6 h-6" /> : <MenuIcon className="w-6 h-6" />}
-            </button>
+              {/* Sidebar Menu Button ('=') */}
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                className="p-2 sm:p-2.5 rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-text)] hover:bg-[var(--color-muted)]/60 transition-all shadow-2xs"
+                aria-label="Open navigation sidebar"
+                aria-expanded={sidebarOpen}
+              >
+                <svg
+                  className="w-5 h-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                >
+                  <line x1="4" x2="20" y1="9" y2="9" />
+                  <line x1="4" x2="20" y1="15" y2="15" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="sm:hidden border-b border-stone-200 bg-white px-4 pt-2 pb-4 space-y-2">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-xl text-sm font-bold text-stone-700 hover:bg-stone-50 hover:text-[var(--color-primary)]"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <Link
-            href={userProfile.isLoggedIn ? "/profile" : "/login"}
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-xl text-sm font-bold text-[var(--color-primary)] bg-[var(--color-muted)] border border-[var(--color-border)]"
+      {/* Slide-out Sidebar Drawer */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-stone-900/35 backdrop-blur-2xs transition-opacity"
+            onClick={() => setSidebarOpen(false)}
+          />
+
+          {/* Sidebar Panel */}
+          <aside
+            aria-label="Navigation Sidebar"
+            className="relative z-10 w-80 max-w-[88vw] h-full bg-white shadow-2xl border-l border-[var(--color-border)] flex flex-col justify-between p-5 overflow-y-auto animate-in slide-in-from-right duration-200"
           >
-            👤 {userProfile.isLoggedIn ? `${userProfile.name} (${language === "mm" ? "ကိုယ်ရေးမှတ်တမ်း" : "Profile"})` : (language === "mm" ? "အကောင့်ဝင်မည် / အကောင့်သစ်ဖွင့်မည်" : "Log In / Sign Up")}
-          </Link>
-          <div className="pt-3 border-t border-stone-100 flex items-center justify-between">
-            <span className="text-xs font-bold text-stone-500">{t.city_select}:</span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setCity("Yangon")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                  city === "Yangon" ? "text-white" : "bg-stone-100 text-stone-700"
-                }`}
-                style={city === "Yangon" ? { backgroundColor: "var(--color-primary)" } : {}}
-              >
-                {t.city_yangon}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCity("Mandalay")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                  city === "Mandalay" ? "text-white" : "bg-stone-100 text-stone-700"
-                }`}
-                style={city === "Mandalay" ? { backgroundColor: "var(--color-primary)" } : {}}
-              >
-                {t.city_mandalay}
-              </button>
+            <div className="space-y-6">
+              {/* Sidebar Header */}
+              <div className="flex items-center justify-between pb-4 border-b border-[var(--color-border)]">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm"
+                    style={{ backgroundColor: "var(--color-primary)" }}
+                  >
+                    <CookingPotIcon className="w-5 h-5 text-amber-200" />
+                  </div>
+                  <span className="font-extrabold text-lg text-stone-900">
+                    {language === "mm" ? "ဈေးခြင်း" : "Zay Chin"}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  className="p-2 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors"
+                  aria-label="Close sidebar"
+                >
+                  <XIcon className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Navigation Functions */}
+              <nav className="space-y-1.5">
+                <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                  {language === "mm" ? "လုပ်ဆောင်ချက်များ" : "Menu"}
+                </div>
+
+                {sidebarLinks.map((link) => {
+                  const Icon = link.icon;
+                  const isActive =
+                    pathname === link.href ||
+                    (link.href !== "/" && pathname.startsWith(link.href));
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setSidebarOpen(false)}
+                      className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-bold transition-all ${isActive
+                          ? "bg-[var(--color-muted)] text-[var(--color-primary)] shadow-2xs"
+                          : "text-stone-700 hover:bg-[var(--color-muted)]/40 hover:text-[var(--color-primary)]"
+                        }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{link.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              {/* Market City Selector */}
+              <div className="pt-4 border-t border-[var(--color-border)] space-y-2.5">
+                <div className="px-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                  <MapPinIcon className="w-3.5 h-3.5" />
+                  <span>{t.city_select}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCity("Yangon")}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${city === "Yangon"
+                        ? "text-white border-transparent shadow-sm"
+                        : "bg-stone-50 border-[var(--color-border)] text-stone-700 hover:bg-stone-100"
+                      }`}
+                    style={city === "Yangon" ? { backgroundColor: "var(--color-primary)" } : {}}
+                  >
+                    {t.city_yangon}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCity("Mandalay")}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${city === "Mandalay"
+                        ? "text-white border-transparent shadow-sm"
+                        : "bg-stone-50 border-[var(--color-border)] text-stone-700 hover:bg-stone-100"
+                      }`}
+                    style={city === "Mandalay" ? { backgroundColor: "var(--color-primary)" } : {}}
+                  >
+                    {t.city_mandalay}
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
+
+            {/* Sidebar Bottom: Quick Profile Status */}
+            <div className="pt-4 border-t border-[var(--color-border)]">
+              <Link
+                href={userProfile.isLoggedIn ? "/profile" : "/login"}
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--color-muted)]/60 border border-[var(--color-border)] text-[var(--color-primary)] hover:bg-[var(--color-muted)] transition-all"
+              >
+                <UserIcon className="w-5 h-5 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold truncate">
+                    {userProfile.isLoggedIn
+                      ? userProfile.name
+                      : language === "mm"
+                        ? "အကောင့်ဝင်မည်"
+                        : "Log In / Sign Up"}
+                  </div>
+                  <div className="text-[11px] text-stone-500 truncate">
+                    {userProfile.isLoggedIn
+                      ? language === "mm"
+                        ? "ကိုယ်ရေးမှတ်တမ်း"
+                        : "Profile Settings"
+                      : language === "mm"
+                        ? "အကောင့်သစ်ဖွင့်ရန်"
+                        : "Create account"}
+                  </div>
+                </div>
+              </Link>
+            </div>
+          </aside>
         </div>
       )}
-    </header>
+    </>
   );
 }

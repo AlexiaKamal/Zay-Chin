@@ -96,18 +96,13 @@ function RecipeExplorerContent() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-4">
       {/* Page Header - Clean & Simple */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200/80 pb-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
             {language === "mm" ? "ဟင်းချက်နည်းများ ရှာဖွေရန်" : "Recipe Explorer"}
           </h1>
-          <p className="text-xs sm:text-sm text-stone-500">
-            {language === "mm"
-              ? "ဒေါ်စန်းလေး၏ မြန်မာ့ရိုးရာ ၁၇၁ မျိုးသော ဟင်းချက်နည်းများနှင့် ဈေးနှုန်းများ"
-              : "Explore 171 authentic Myanmar home recipes with real wet market prices"}
-          </p>
         </div>
 
         <span className="text-xs font-bold text-stone-600 bg-stone-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">
@@ -157,9 +152,9 @@ function RecipeExplorerContent() {
           <div className="flex flex-wrap gap-2">
             {[
               { id: "all" as const, label_en: "All Difficulties", label_mm: "အားလုံး" },
-              { id: "easy" as const, label_en: "🟢 Easy (≤ 25m)", label_mm: "🟢 လွယ်ကူ (≤ ၂၅ မိနစ်)" },
-              { id: "medium" as const, label_en: "🟡 Medium (25-45m)", label_mm: "🟡 အလယ်အလတ် (၂၅-၄၅ မိနစ်)" },
-              { id: "hard" as const, label_en: "🔴 Hard (45m+)", label_mm: "🔴 အချိန်ယူရ (၄၅ မိနစ်ထက်ကျော်)" },
+              { id: "easy" as const, label_en: "Easy (≤ 25m)", label_mm: "လွယ်ကူ (≤ ၂၅ မိနစ်)" },
+              { id: "medium" as const, label_en: "Medium (25-45m)", label_mm: "အလယ်အလတ် (၂၅-၄၅ မိနစ်)" },
+              { id: "hard" as const, label_en: "Hard (45m+)", label_mm: "အချိန်ယူရ (၄၅ မိနစ်ထက်ကျော်)" },
             ].map((d) => (
               <button
                 key={d.id}
@@ -285,7 +280,7 @@ function RecipeExplorerContent() {
             onClick={() => setPage(page - 1)}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-stone-200 bg-white hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
-            {language === "mm" ? "← ရှေ့သို့" : "← Previous"}
+            {language === "mm" ? "ရှေ့သို့" : "Previous"}
           </button>
           <span className="text-xs sm:text-sm font-semibold text-stone-600 px-3">
             {language === "mm"
@@ -298,7 +293,7 @@ function RecipeExplorerContent() {
             onClick={() => setPage(page + 1)}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-stone-200 bg-white hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
-            {language === "mm" ? "နောက်သို့ →" : "Next →"}
+            {language === "mm" ? "နောက်သို့" : "Next"}
           </button>
         </div>
       )}

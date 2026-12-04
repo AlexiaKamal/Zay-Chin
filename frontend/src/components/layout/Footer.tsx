@@ -8,79 +8,48 @@ import { CookingPotIcon } from "@/components/ui/Icons";
 export function Footer() {
   const { language, t } = useApp();
 
+  const footerLinks = [
+    { href: "/recipes", label: t.nav_recipes },
+    { href: "/planner", label: t.nav_planner },
+    { href: "/grocery-list", label: t.nav_grocery },
+    { href: "/markets", label: t.nav_markets },
+    { href: "/about", label: t.nav_about },
+  ];
+
   return (
-    <footer className="bg-stone-900 text-stone-300 border-t border-stone-800 mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
-          {/* Brand & Purpose */}
-          <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-700 flex items-center justify-center text-white">
-                <CookingPotIcon className="w-5 h-5 text-amber-200" />
-              </div>
-              <span className="font-bold text-xl text-white">
-                {language === "mm" ? "ဈေးခြင်း" : "Zay Chin"}
-              </span>
+    <footer className="bg-stone-900 text-stone-300 mt-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Brand */}
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-white shrink-0"
+              style={{ backgroundColor: "var(--color-primary)" }}
+            >
+              <CookingPotIcon className="w-4 h-4 text-amber-200" />
             </div>
-            <p className="text-sm text-stone-400 max-w-md leading-relaxed">
-              {t.footer_desc}
-            </p>
-            <div className="p-3 bg-stone-800/60 rounded-xl border border-stone-700/60 text-xs text-stone-300 space-y-1">
-              <span className="font-semibold text-emerald-400 block">
-                {language === "mm" ? "ဟင်းချက်နည်း မူရင်းစာအုပ် ကိုးကားချက်" : "Original Cookbook Reference"}:
-              </span>
-              <p>
-                {t.source_citation_text}
-              </p>
-            </div>
+            <span className="font-bold text-base text-white">
+              {language === "mm" ? "ဈေးခြင်း" : "Zay Chin"}
+            </span>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="font-semibold text-white text-sm tracking-wider uppercase mb-4">
-              {language === "mm" ? "အဓိက ကဏ္ဍများ" : "Explore"}
-            </h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link href="/recipes" className="hover:text-emerald-400 transition-colors">
-                  {t.nav_recipes}
-                </Link>
-              </li>
-              <li>
-                <Link href="/planner" className="hover:text-emerald-400 transition-colors">
-                  {t.nav_planner}
-                </Link>
-              </li>
-              <li>
-                <Link href="/grocery-list" className="hover:text-emerald-400 transition-colors">
-                  {t.nav_grocery}
-                </Link>
-              </li>
-              <li>
-                <Link href="/markets" className="hover:text-emerald-400 transition-colors">
-                  {t.nav_markets}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Data Sources */}
-          <div>
-            <h4 className="font-semibold text-white text-sm tracking-wider uppercase mb-4">
-              {language === "mm" ? "အချက်အလက် ရင်းမြစ်များ" : "Data Sources"}
-            </h4>
-            <ul className="space-y-2 text-xs text-stone-400">
-              <li>• Myanmar Central Statistical Organization (CSO)</li>
-              <li>• Yangon Commodity Exchange (Bayintnaung)</li>
-              <li>• Citymall Myanmar (City Mart Retail)</li>
-              <li>• World Bank Microdata (Real Time Food Prices)</li>
-              <li>• USDA FoodData Central & Thai FCD (INMU)</li>
-            </ul>
-          </div>
+          {/* Horizontal Links */}
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
+            {footerLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-stone-300 hover:text-amber-300 transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-          <p>© 2026 Zay Chin (ဈေးခြင်း). {t.footer_rights}</p>
+        <div className="mt-4 pt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
+          <p className="text-stone-400 max-w-2xl line-clamp-1">{t.footer_desc}</p>
+          <p className="shrink-0">© 2026 Zay Chin (ဈေးခြင်း). {t.footer_rights}</p>
         </div>
       </div>
     </footer>

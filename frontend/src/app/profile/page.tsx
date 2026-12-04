@@ -1,16 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { useApp } from "@/context/AppContext";
-import { 
-  UserIcon, 
-  CheckIcon, 
-  SparklesIcon, 
-  ScaleIcon, 
+import {
+  UserIcon,
+  CheckIcon,
+  SparklesIcon,
+  ScaleIcon,
   FlameIcon,
   CookingPotIcon,
-  ChevronRightIcon
 } from "@/components/ui/Icons";
 
 export default function ProfilePage() {
@@ -67,7 +65,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-in fade-in duration-300">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5 animate-in fade-in duration-300">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--color-border)] pb-6">
         <div className="flex items-center gap-4">
@@ -75,29 +73,16 @@ export default function ProfilePage() {
             className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-extrabold text-2xl shadow-md"
             style={{ backgroundColor: "var(--color-primary)" }}
           >
-            {name ? name.slice(0, 1) : "👤"}
+            {name ? name.slice(0, 1) : <UserIcon className="w-6 h-6 text-white" />}
           </div>
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] block">
-              {language === "mm" ? "အသုံးပြုသူ ကိုယ်ရေးမှတ်တမ်း" : "User Profile & Health Metrics"}
-            </span>
             <h1 className="text-2xl sm:text-3xl font-black text-stone-900">
               {name || "User Profile"}
             </h1>
-            <p className="text-xs text-stone-500">
-              {userProfile.email}
-            </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/"
-            className="px-4 py-2 rounded-xl text-xs font-bold border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition-all flex items-center gap-1.5 shadow-2xs"
-          >
-            <span>{language === "mm" ? "ပင်မစာမျက်နှာ အကြံပြုချက်များ ကြည့်မည်" : "View Home Recommendations"}</span>
-            <ChevronRightIcon className="w-3.5 h-3.5 text-stone-400" />
-          </Link>
           <button
             type="button"
             onClick={logout}
@@ -135,9 +120,6 @@ export default function ProfilePage() {
             <span className="text-3xl sm:text-4xl font-black text-stone-900">{liveBmi}</span>
             <span className="text-xs text-stone-400 font-semibold">kg/m²</span>
           </div>
-          <p className="text-xs text-stone-500 leading-relaxed pt-1">
-            {language === "mm" ? bmiCategory.recommendation_mm : bmiCategory.recommendation_en}
-          </p>
         </div>
 
         {/* Daily Calorie Target Card */}
@@ -150,11 +132,6 @@ export default function ProfilePage() {
             <span className="text-3xl sm:text-4xl font-black text-stone-900">{estimatedCalories.toLocaleString()}</span>
             <span className="text-xs text-stone-400 font-semibold">kcal / day</span>
           </div>
-          <p className="text-xs text-stone-500 leading-relaxed pt-1">
-            {language === "mm"
-              ? "သင့်အရပ်နှင့် ကိုယ်အလေးချိန်အလိုက် တစ်နေ့တာ အခြေခံလိုအပ်သော ကယ်လိုရီပမာဏ။"
-              : "Calculated based on Mifflin-St Jeor formula for your age, height, and weight."}
-          </p>
         </div>
 
         {/* Daily Protein Target Card */}
@@ -167,11 +144,6 @@ export default function ProfilePage() {
             <span className="text-3xl sm:text-4xl font-black text-stone-900">{estimatedProtein}</span>
             <span className="text-xs text-stone-400 font-semibold">grams / day</span>
           </div>
-          <p className="text-xs text-stone-500 leading-relaxed pt-1">
-            {language === "mm"
-              ? "ကြွက်သားတည်ဆောက်မှုနှင့် ကျန်းမာရေးအတွက် လိုအပ်သော ပရိုတင်းပမာဏ။"
-              : "Recommended daily dietary protein allowance (1.2g/kg) to maintain lean mass."}
-          </p>
         </div>
       </div>
 
@@ -283,20 +255,19 @@ export default function ProfilePage() {
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[
-              { id: "easy" as const, label_mm: "🟢 လွယ်ကူ (≤ 25m)", label_en: "🟢 Easy (≤ 25m)" },
-              { id: "medium" as const, label_mm: "🟡 အလယ်အလတ် (25-45m)", label_en: "🟡 Medium (25-45m)" },
-              { id: "hard" as const, label_mm: "🔴 အချိန်ယူ (45m+)", label_en: "🔴 Hard (45m+)" },
-              { id: "any" as const, label_mm: "⚪ အချိန်မရွေး", label_en: "⚪ Any Time" },
+              { id: "easy" as const, label_mm: "လွယ်ကူ (≤ 25m)", label_en: "Easy (≤ 25m)" },
+              { id: "medium" as const, label_mm: "အလယ်အလတ် (25-45m)", label_en: "Medium (25-45m)" },
+              { id: "hard" as const, label_mm: "အချိန်ယူ (45m+)", label_en: "Hard (45m+)" },
+              { id: "any" as const, label_mm: "အချိန်မရွေး", label_en: "Any Time" },
             ].map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => setCookingTimePref(c.id)}
-                className={`p-3 rounded-2xl text-xs font-bold text-center border transition-all ${
-                  cookingTimePref === c.id
+                className={`p-3 rounded-2xl text-xs font-bold text-center border transition-all ${cookingTimePref === c.id
                     ? "bg-[var(--color-muted)] border-[var(--color-primary)] text-[var(--color-primary)] shadow-xs"
                     : "bg-stone-50 border-stone-200 text-stone-700 hover:bg-stone-100"
-                }`}
+                  }`}
               >
                 {language === "mm" ? c.label_mm : c.label_en}
               </button>
@@ -323,12 +294,12 @@ export default function ProfilePage() {
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
             {[
-              { id: "curry", label_mm: "🍲 ဆီပြန်ဟင်းများ", label_en: "🍲 Curries" },
-              { id: "soup", label_mm: "🥣 ဟင်းချို / ချဉ်ရည်", label_en: "🥣 Soups" },
-              { id: "salad", label_mm: "🥗 ရိုးရာ အသုပ်စုံ", label_en: "🥗 Salads" },
-              { id: "fried", label_mm: "🍳 အကြော်အလှော်", label_en: "🍳 Fried Dishes" },
-              { id: "healthy", label_mm: "🥦 သက်သတ်လွတ် / ကျန်းမာရေး", label_en: "🥦 Healthy / Veg" },
-              { id: "noodles", label_mm: "🍜 ခေါက်ဆွဲ / မုန့်တီ", label_en: "🍜 Noodles" },
+              { id: "curry", label_mm: "ဆီပြန်ဟင်းများ", label_en: "Curries" },
+              { id: "soup", label_mm: "ဟင်းချို / ချဉ်ရည်", label_en: "Soups" },
+              { id: "salad", label_mm: "ရိုးရာ အသုပ်စုံ", label_en: "Salads" },
+              { id: "fried", label_mm: "အကြော်အလှော်", label_en: "Fried Dishes" },
+              { id: "healthy", label_mm: "သက်သတ်လွတ် / ကျန်းမာရေး", label_en: "Healthy / Veg" },
+              { id: "noodles", label_mm: "ခေါက်ဆွဲ / မုန့်တီ", label_en: "Noodles" },
             ].map((p) => {
               const isSelected = selectedMealPrefs.includes(p.id);
               return (
@@ -336,11 +307,10 @@ export default function ProfilePage() {
                   key={p.id}
                   type="button"
                   onClick={() => handleTogglePreference(p.id)}
-                  className={`p-3 rounded-2xl text-xs font-bold text-left border transition-all flex items-center justify-between ${
-                    isSelected
+                  className={`p-3 rounded-2xl text-xs font-bold text-left border transition-all flex items-center justify-between ${isSelected
                       ? "bg-[var(--color-muted)] border-[var(--color-primary)] text-[var(--color-primary)] shadow-xs"
                       : "bg-stone-50 border-stone-200 text-stone-700 hover:bg-stone-100"
-                  }`}
+                    }`}
                 >
                   <span>{language === "mm" ? p.label_mm : p.label_en}</span>
                   {isSelected && (

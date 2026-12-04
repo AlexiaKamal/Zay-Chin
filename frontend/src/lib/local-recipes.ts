@@ -12,7 +12,11 @@ import {
   RecipeNutritionBreakdown,
   CategoryCount,
 } from "@/types";
-import { calculateRetailPurchasing, isPantryStaple } from "./retail-packaging";
+import {
+  calculateRetailPurchasing,
+  isPantryStaple,
+  isZeroUtilityIngredient,
+} from "./retail-packaging";
 
 export interface RawIngredient {
   ingredient_id: string;
@@ -61,6 +65,7 @@ export interface PriceRecord {
   source_name: string;
   observed_date: string;
   market_name?: string;
+  latest_product_name?: string;
 }
 
 export interface NutritionRecord {
@@ -100,8 +105,6 @@ const CATEGORY_MAP: Record<string, string> = {
   "snack": "သရေစာများ",
   "condiment": "အရန်ဟင်းလျာများ",
 };
-
-const ZERO_COST_INGREDIENT_IDS = new Set(["I0012", "I0017", "I0200"]); // Hot water, Tap water, Salt water
 
 const APPROX_DISCRETE_WEIGHTS_G: Record<string, number> = {
   I0010: 50.0,  // Chicken egg (~50g)
@@ -176,6 +179,7 @@ function initPriceMaps() {
           source_name: item.source_name,
           observed_date: item.observed_date,
           market_name: item.source_name,
+          latest_product_name: item.latest_product_name,
         };
       }
     }
@@ -217,7 +221,7 @@ export function computeRecipeCost(
     const scaledQty = nq !== null && nq !== undefined ? round(nq * multiplier, 2) : null;
     const isStaple = isPantryStaple(iid);
 
-    if (ZERO_COST_INGREDIENT_IDS.has(iid) || nu === "to_taste") {
+    if (isZeroUtilityIngredient(iid, nu || ing.unit, ing.name_en)) {
       pricedCount++;
       breakdown.push({
         ingredient_id: iid,
@@ -248,11 +252,13 @@ export function computeRecipeCost(
         name_en: ing.name_en,
         name_mm: ing.name_mm,
         unit: nu || ing.unit || "g",
+        raw_unit: ing.unit || nu || "g",
         quantity: scaledQty,
         unit_price_mmk: priceObs.price_mmk,
         normalized_price_per_kg: priceObs.normalized_price_mmk_per_kg,
         observation_package_unit: priceObs.original_unit,
         observation_package_price: priceObs.price_mmk,
+        observation_product_name: priceObs.latest_product_name,
       });
 
       pricedCount++;

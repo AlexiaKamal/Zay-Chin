@@ -15,7 +15,11 @@ import {
   computeRecipeNutrition,
   getPriceMap,
 } from "./local-recipes";
-import { calculateRetailPurchasing, isPantryStaple } from "./retail-packaging";
+import {
+  calculateRetailPurchasing,
+  isPantryStaple,
+  isZeroUtilityIngredient,
+} from "./retail-packaging";
 
 const DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const DAYS_MM = ["တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "ကြာသပတေး", "သောကြာ", "စနေ", "တနင်္ဂနွေ"];
@@ -538,14 +542,13 @@ export function getLocalGroceryList(params: {
   const recipeIds = params.recipe_ids.length > 0 ? params.recipe_ids : ["R0001", "R0002", "R0003", "R0004", "R0005"];
 
   const priceMap = getPriceMap(city);
-  const ZERO_COST_IDS = new Set(["I0012", "I0017", "I0200"]);
-
   // Aggregate ingredients
   interface AggItem {
     ingredient_id: string;
     name_en: string;
     name_mm: string;
     unit: string;
+    raw_unit: string;
     total_quantity: number;
     category: string;
   }
@@ -569,6 +572,7 @@ export function getLocalGroceryList(params: {
           name_en: ing.name_en,
           name_mm: ing.name_mm,
           unit,
+          raw_unit: ing.unit || unit,
           total_quantity: qty,
           category: inferAisle(ing.name_en, r.category),
         };
@@ -590,7 +594,7 @@ export function getLocalGroceryList(params: {
 
   for (const agg of Object.values(aggregated)) {
     const priceObs = priceMap[agg.ingredient_id];
-    const isZeroUtility = ZERO_COST_IDS.has(agg.ingredient_id) || agg.unit === "to_taste";
+    const isZeroUtility = isZeroUtilityIngredient(agg.ingredient_id, agg.unit, agg.name_en);
     const isStaple = isPantryStaple(agg.ingredient_id);
     if (isStaple) pantryItemsCount++;
 
@@ -630,11 +634,13 @@ export function getLocalGroceryList(params: {
         name_en: agg.name_en,
         name_mm: agg.name_mm,
         unit: agg.unit,
+        raw_unit: agg.raw_unit,
         quantity: agg.total_quantity,
         unit_price_mmk: priceObs.price_mmk,
         normalized_price_per_kg: priceObs.normalized_price_mmk_per_kg,
         observation_package_unit: priceObs.original_unit,
         observation_package_price: priceObs.price_mmk,
+        observation_product_name: priceObs.latest_product_name,
       });
 
       pricedCount++;

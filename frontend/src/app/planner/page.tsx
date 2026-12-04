@@ -4,12 +4,12 @@ import React, { Suspense, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/context/AppContext";
-import { 
-  CalendarIcon, 
-  SparklesIcon, 
-  CookingPotIcon, 
-  CoinsIcon, 
-  ScaleIcon, 
+import {
+  CalendarIcon,
+  SparklesIcon,
+  CookingPotIcon,
+  CoinsIcon,
+  ScaleIcon,
   SearchIcon,
   CheckCircleIcon
 } from "@/components/ui/Icons";
@@ -24,6 +24,7 @@ function PlannerContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const addRecipeParam = searchParams.get("addRecipe");
+  const viewMode = searchParams.get("view");
 
   // Form State
   const [householdSize, setHouseholdSize] = useState<number>(2);
@@ -73,10 +74,26 @@ function PlannerContent() {
     }
   }, [city, householdSize, weeklyBudget, mealsPerDay, selectedDietary]);
 
-  // Initial plan load
+  // Initial plan load (preserve saved weekly recipes when returning via ?view=week)
   useEffect(() => {
+    if (viewMode === "week") {
+      const savedPlan = localStorage.getItem("zaychin_weekly_plan");
+      if (savedPlan) {
+        try {
+          const parsed = JSON.parse(savedPlan) as MealPlanGenerateResponse;
+          if (parsed && Array.isArray(parsed.schedule) && parsed.schedule.length > 0) {
+            setPlan(parsed);
+            setHouseholdSize(parsed.household_size || 2);
+            setLoading(false);
+            return;
+          }
+        } catch {
+          // Fall back to generating plan
+        }
+      }
+    }
     fetchPlan();
-  }, [fetchPlan]);
+  }, [fetchPlan, viewMode]);
 
   const handleToggleDietary = (key: string) => {
     const updated = selectedDietary.includes(key)
@@ -150,13 +167,15 @@ function PlannerContent() {
     const newTotal = updatedSchedule.reduce((acc, curr) => acc + curr.estimated_cost_mmk, 0);
     const variance = plan.target_budget_mmk ? plan.target_budget_mmk - newTotal : null;
 
-    setPlan({
+    const updatedPlan: MealPlanGenerateResponse = {
       ...plan,
       schedule: updatedSchedule,
       estimated_total_cost_mmk: Math.round(newTotal),
       budget_variance_mmk: variance !== null ? Math.round(variance) : null,
       is_budget_exceeded: variance !== null ? variance < 0 : false,
-    });
+    };
+    setPlan(updatedPlan);
+    localStorage.setItem("zaychin_weekly_plan", JSON.stringify(updatedPlan));
 
     // Immediately sync to grocery list localStorage
     const uniqueIds = Array.from(new Set(updatedSchedule.map((s) => s.recipe_id)));
@@ -178,18 +197,13 @@ function PlannerContent() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 animate-in fade-in duration-300">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5 animate-in fade-in duration-300">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200/80 pb-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
             {language === "mm" ? "အပတ်စဉ် အစားအစာ စီစဉ်ရေး" : "Weekly Meal Planner"}
           </h1>
-          <p className="text-xs sm:text-sm text-stone-500">
-            {language === "mm"
-              ? "မိသားစု ၇ ရက်စာ အာဟာရပြည့်ဝသော မြန်မာ့ရိုးရာ အစားအစာဇယား"
-              : "Balanced 7-day authentic Myanmar meal schedule and budget breakdown"}
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -200,7 +214,6 @@ function PlannerContent() {
             className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shadow-xs transition-all active:scale-95 flex items-center gap-1.5"
             style={{ backgroundColor: "var(--color-primary)" }}
           >
-            <span>↻</span>
             <span>{language === "mm" ? "ဇယား အသစ်ပြန်ထုတ်မည်" : "Regenerate Plan"}</span>
           </button>
 
@@ -211,7 +224,7 @@ function PlannerContent() {
               className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-stone-200 bg-white hover:bg-stone-50 text-stone-800 shadow-2xs transition-all flex items-center gap-1.5"
             >
               <CookingPotIcon className="w-4 h-4 text-[var(--color-primary)]" />
-              <span>{language === "mm" ? "ဈေးဝယ်စာရင်း ကြည့်မည် →" : "View Grocery List →"}</span>
+              <span>{language === "mm" ? "ဈေးဝယ်စာရင်း ကြည့်မည်" : "View Grocery List"}</span>
             </button>
           )}
         </div>
@@ -266,11 +279,10 @@ function PlannerContent() {
                   setCity("Yangon");
                   fetchPlan({ city: "Yangon" });
                 }}
-                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all ${
-                  city === "Yangon"
-                    ? "text-white shadow-md"
-                    : "bg-stone-100 hover:bg-stone-200 text-stone-700"
-                }`}
+                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all ${city === "Yangon"
+                  ? "text-white shadow-md"
+                  : "bg-stone-100 hover:bg-stone-200 text-stone-700"
+                  }`}
                 style={city === "Yangon" ? { backgroundColor: "var(--color-primary)" } : {}}
               >
                 {language === "mm" ? "ရန်ကုန်" : "Yangon"}
@@ -281,11 +293,10 @@ function PlannerContent() {
                   setCity("Mandalay");
                   fetchPlan({ city: "Mandalay" });
                 }}
-                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all ${
-                  city === "Mandalay"
-                    ? "text-white shadow-md"
-                    : "bg-stone-100 hover:bg-stone-200 text-stone-700"
-                }`}
+                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all ${city === "Mandalay"
+                  ? "text-white shadow-md"
+                  : "bg-stone-100 hover:bg-stone-200 text-stone-700"
+                  }`}
                 style={city === "Mandalay" ? { backgroundColor: "var(--color-primary)" } : {}}
               >
                 {language === "mm" ? "မန္တလေး" : "Mandalay"}
@@ -345,11 +356,10 @@ function PlannerContent() {
                       setWeeklyBudget(amount);
                       fetchPlan({ weekly_budget_mmk: amount });
                     }}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all border ${
-                      isActive
-                        ? "bg-emerald-800 text-white border-emerald-800 shadow-xs"
-                        : "bg-stone-100 hover:bg-stone-200 text-stone-600 border-transparent"
-                    }`}
+                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all border ${isActive
+                      ? "bg-emerald-800 text-white border-emerald-800 shadow-xs"
+                      : "bg-stone-100 hover:bg-stone-200 text-stone-600 border-transparent"
+                      }`}
                     title={`${amount.toLocaleString()} MMK / week`}
                   >
                     {language === "mm" ? preset.label_mm : preset.label_en} ({Math.round(amount / 1000)}k)
@@ -371,11 +381,10 @@ function PlannerContent() {
                   setMealsPerDay(3);
                   fetchPlan({ meals_per_day: 3 });
                 }}
-                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all ${
-                  mealsPerDay === 3
-                    ? "bg-emerald-800 text-white shadow-sm"
-                    : "bg-stone-100 hover:bg-stone-200 text-stone-700"
-                }`}
+                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all ${mealsPerDay === 3
+                  ? "bg-emerald-800 text-white shadow-sm"
+                  : "bg-stone-100 hover:bg-stone-200 text-stone-700"
+                  }`}
               >
                 {language === "mm" ? "၃ ချိန် (နံနက်/နေ့/ည)" : "3 Meals"}
               </button>
@@ -385,11 +394,10 @@ function PlannerContent() {
                   setMealsPerDay(2);
                   fetchPlan({ meals_per_day: 2 });
                 }}
-                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all ${
-                  mealsPerDay === 2
-                    ? "bg-emerald-800 text-white shadow-sm"
-                    : "bg-stone-100 hover:bg-stone-200 text-stone-700"
-                }`}
+                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all ${mealsPerDay === 2
+                  ? "bg-emerald-800 text-white shadow-sm"
+                  : "bg-stone-100 hover:bg-stone-200 text-stone-700"
+                  }`}
               >
                 {language === "mm" ? "၂ ချိန် (နေ့/ည)" : "2 Meals"}
               </button>
@@ -414,11 +422,10 @@ function PlannerContent() {
                   key={d.id}
                   type="button"
                   onClick={() => handleToggleDietary(d.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 shadow-2xs hover:scale-105 active:scale-95 ${
-                    active
-                      ? "bg-[var(--color-muted)] border-[var(--color-primary)] text-[var(--color-primary)] font-bold shadow-xs"
-                      : "bg-white border-stone-200 text-stone-600 hover:bg-stone-50"
-                  }`}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 shadow-2xs hover:scale-105 active:scale-95 ${active
+                    ? "bg-[var(--color-muted)] border-[var(--color-primary)] text-[var(--color-primary)] font-bold shadow-xs"
+                    : "bg-white border-stone-200 text-stone-600 hover:bg-stone-50"
+                    }`}
                 >
                   {language === "mm" ? d.label_mm : d.label_en}
                 </button>
@@ -505,8 +512,8 @@ function PlannerContent() {
                   ? "တွက်ချက်နေပါသည်..."
                   : "Calculating..."
                 : language === "mm"
-                ? "အပတ်စဉ် ဇယား အသစ်ပြန်ဆွဲမည်"
-                : "Regenerate Plan"}
+                  ? "အပတ်စဉ် ဇယား အသစ်ပြန်ဆွဲမည်"
+                  : "Regenerate Plan"}
             </span>
           </button>
         </div>
@@ -572,24 +579,13 @@ function PlannerContent() {
 
           {/* Budget feedback banner */}
           {plan.target_budget_mmk && (
-            <div className={`p-3 rounded-xl text-xs font-medium border ${
-              plan.is_budget_exceeded 
-                ? "bg-red-500/20 border-red-400/40 text-red-200" 
-                : "bg-emerald-500/20 border-emerald-400/40 text-emerald-200"
-            }`}>
+            <div className={`p-3 rounded-xl text-xs font-medium border ${plan.is_budget_exceeded
+              ? "bg-red-500/20 border-red-400/40 text-red-200"
+              : "bg-emerald-500/20 border-emerald-400/40 text-emerald-200"
+              }`}>
               {language === "mm" ? plan.budget_status_message_mm : plan.budget_status_message_en}
             </div>
           )}
-
-          {/* Real-World Retail Packaging Tip */}
-          <div className="flex items-center gap-2 text-[11px] text-emerald-200/90 bg-emerald-950/60 p-3 rounded-xl border border-emerald-700/40">
-            <span className="text-sm">🛒</span>
-            <span>
-              {language === "mm"
-                ? "အကြံပြုချက်- အထက်ပါဘတ်ဂျက်သည် ဟင်းချက်စားသုံးမှု တန်ဖိုးဖြစ်ပါသည်။ လက်တွေ့စတိုးဆိုင်များတွင် အထုပ်လိုက်/အလုံးလိုက် (ဥပမာ ဆား ၁ ထုပ်၊ သခွားသီး ၁ လုံး) ဝယ်ယူစရိတ်နှင့် မီးဖိုချောင်အရန်ပစ္စည်း စာရင်းများကို 'ဈေးဝယ်စာရင်း အဆင်သင့်ရယူမည်' ခလုတ်ကို နှိပ်၍ ကြည့်ရှုနိုင်ပါသည်။"
-                : "Real-World Tip: This weekly total reflects exact portion costs. Click 'Generate Grocery List' to view full store cashier checkout totals (whole packages like 400g salt packs) with your pantry staples toggle."}
-            </span>
-          </div>
         </div>
       )}
 
@@ -602,7 +598,7 @@ function PlannerContent() {
           </p>
         </div>
       ) : plan ? (
-        <div className="space-y-4">
+        <div id="weekly-schedule" className="space-y-4">
           {[1, 2, 3, 4, 5, 6, 7].map((dayNum) => {
             const dayMeals = plan.schedule.filter((s) => s.day_of_week === dayNum);
             const daySummary = plan.daily_summaries.find((d) => d.day_of_week === dayNum);
@@ -669,8 +665,8 @@ function PlannerContent() {
                             {meal.meal_type === "breakfast"
                               ? language === "mm" ? "မနက်စာ" : "Breakfast"
                               : meal.meal_type === "lunch"
-                              ? language === "mm" ? "နေ့လယ်စာ" : "Lunch"
-                              : language === "mm" ? "ညနေစာ" : "Dinner"}
+                                ? language === "mm" ? "နေ့လယ်စာ" : "Lunch"
+                                : language === "mm" ? "ညနေစာ" : "Dinner"}
                           </span>
                           <span className="text-xs font-black text-[var(--color-primary)]">
                             {meal.estimated_cost_mmk.toLocaleString()} MMK
@@ -695,7 +691,6 @@ function PlannerContent() {
                           onClick={() => openReplaceModal(meal)}
                           className="text-xs text-stone-600 hover:text-[var(--color-primary)] font-bold transition-colors flex items-center gap-1"
                         >
-                          <span>↻</span>
                           <span>{language === "mm" ? "အစားထိုးမည်" : "Swap"}</span>
                         </button>
                       </div>

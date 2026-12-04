@@ -9,7 +9,6 @@ import {
   CalendarIcon,
   CookingPotIcon,
   SearchIcon,
-  CheckIcon,
 } from "./ui/Icons";
 
 export function SeasonalHero() {
@@ -32,13 +31,12 @@ export function SeasonalHero() {
   const greeting = language === "mm" ? theme.greetingMm : theme.greetingEn;
   const description = language === "mm" ? theme.descriptionMm : theme.descriptionEn;
   const altText = language === "mm" ? theme.artworkAltMm : theme.artworkAltEn;
-  const traditions = language === "mm" ? theme.culturalTraditionsMm : theme.culturalTraditionsEn;
 
   // Use fallback image if artwork fails
   const artworkSource = imgError ? "/assets/seasons/default-theme.jpg" : theme.artworkUrl;
 
   return (
-    <section className="relative overflow-hidden bg-[var(--color-background)] pt-8 pb-16 sm:pt-12 sm:pb-20 border-b border-[var(--color-border)] transition-colors duration-500">
+    <section className="relative overflow-hidden bg-[var(--color-background)] pt-6 pb-8 sm:pt-8 sm:pb-10 border-b border-[var(--color-border)] transition-colors duration-500">
       {/* Subtle organic seasonal ambient glow */}
       <div
         className="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl"
@@ -50,9 +48,9 @@ export function SeasonalHero() {
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Left Column: Cultural Calendar context & Content */}
-          <div className="lg:col-span-7 space-y-6 text-left">
+          <div className="lg:col-span-7 space-y-4 text-left">
             {/* Cultural Greeting Headline */}
             <div className="space-y-2">
               <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[var(--color-primary)]">
@@ -69,23 +67,6 @@ export function SeasonalHero() {
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-2xl">
               {description}
             </p>
-
-            {/* 3 Seasonal Food Customs / Traditions */}
-            {traditions && traditions.length > 0 && (
-              <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xs space-y-2.5">
-                <div className="text-xs font-bold text-[var(--color-primary)] uppercase tracking-wider">
-                  {language === "mm" ? "ဤရာသီ၏ အထူးရိုးရာဓလေ့နှင့် စားသောက်ဖွယ်ရာများ" : "Seasonal Traditions & Featured Dishes"}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-stone-700">
-                  {traditions.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-1.5">
-                      <CheckIcon className="w-4 h-4 text-[var(--color-primary)] shrink-0 mt-0.5" />
-                      <span className="leading-tight">{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Quick Recipe Search Bar */}
             <div className="pt-1">

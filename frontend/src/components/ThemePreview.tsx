@@ -102,7 +102,7 @@ export function ThemePreview() {
                     onClick={resetToLiveCalendar}
                     className="w-full mt-2 py-2 px-3 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-900 font-bold text-xs transition-colors"
                   >
-                    {language === "mm" ? "↺ လက်ရှိရာသီသို့ ချက်ချင်း ပြန်ထားမည်" : "↺ Reset to Current Season"}
+                    {language === "mm" ? "လက်ရှိရာသီသို့ ချက်ချင်း ပြန်ထားမည်" : "Reset to Current Season"}
                   </button>
                 )}
               </div>
@@ -130,7 +130,7 @@ export function ThemePreview() {
                         </div>
                         <div className="flex items-center justify-between mt-2">
                           <span
-                            className="w-3.5 h-3.5 rounded-full border border-black/10"
+                            className="w-3.5 h-3.5 rounded-full border border-[var(--color-border)]"
                             style={{ backgroundColor: m.extractedPalette.primary }}
                           />
                           {isSelected && <CheckIcon className="w-3.5 h-3.5 text-[var(--color-primary)]" />}
