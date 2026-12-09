@@ -28,9 +28,29 @@ export default function ProfilePage() {
     return parsed.length > 0 ? parsed : ["curry"];
   });
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [hasEdited, setHasEdited] = useState(false);
+  const [syncedProfile, setSyncedProfile] = useState(userProfile);
+
+  // Sync form fields once AppContext finishes hydrating saved profile from localStorage
+  if (userProfile !== syncedProfile) {
+    setSyncedProfile(userProfile);
+    if (!hasEdited) {
+      setName(userProfile.name || "");
+      setAge(userProfile.age || 28);
+      setHeight(userProfile.height_cm || 165);
+      setWeight(userProfile.weight_kg || 60);
+      setAddress(userProfile.address || "");
+      setCookingTimePref(userProfile.cooking_time_preference || "medium");
+      if (userProfile.preference_meal) {
+        const parsed = userProfile.preference_meal.split(",").map((s) => s.trim()).filter(Boolean);
+        if (parsed.length > 0) setSelectedMealPrefs(parsed);
+      }
+    }
+  }
 
   // Toggle meal preference (1 to 3 allowed)
   const handleTogglePreference = (id: string) => {
+    setHasEdited(true);
     if (selectedMealPrefs.includes(id)) {
       if (selectedMealPrefs.length <= 1) return; // Keep at least 1
       setSelectedMealPrefs(selectedMealPrefs.filter((p) => p !== id));
@@ -51,15 +71,22 @@ export default function ProfilePage() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const clampedAge = Math.min(120, Math.max(10, Number(age) || 28));
+    const clampedHeight = Math.min(240, Math.max(90, Number(height) || 165));
+    const clampedWeight = Math.min(250, Math.max(25, Number(weight) || 60));
+    setAge(clampedAge);
+    setHeight(clampedHeight);
+    setWeight(clampedWeight);
     updateUserProfile({
-      name,
-      age: Number(age) || 28,
-      height_cm: Number(height) || 165,
-      weight_kg: Number(weight) || 60,
-      address,
+      name: name.trim() || userProfile.name,
+      age: clampedAge,
+      height_cm: clampedHeight,
+      weight_kg: clampedWeight,
+      address: address.trim(),
       cooking_time_preference: cookingTimePref,
       preference_meal: selectedMealPrefs.join(","),
     });
+    setHasEdited(false);
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2500);
   };
@@ -170,7 +197,10 @@ export default function ProfilePage() {
               type="text"
               required
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setHasEdited(true);
+                setName(e.target.value);
+              }}
               className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
             />
           </div>
@@ -186,7 +216,10 @@ export default function ProfilePage() {
               max="120"
               required
               value={age}
-              onChange={(e) => setAge(e.target.value ? Number(e.target.value) : "")}
+              onChange={(e) => {
+                setHasEdited(true);
+                setAge(e.target.value ? Number(e.target.value) : "");
+              }}
               className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
             />
           </div>
@@ -207,7 +240,10 @@ export default function ProfilePage() {
               max="240"
               required
               value={height}
-              onChange={(e) => setHeight(e.target.value ? Number(e.target.value) : "")}
+              onChange={(e) => {
+                setHasEdited(true);
+                setHeight(e.target.value ? Number(e.target.value) : "");
+              }}
               className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] font-bold"
             />
           </div>
@@ -228,7 +264,10 @@ export default function ProfilePage() {
               max="250"
               required
               value={weight}
-              onChange={(e) => setWeight(e.target.value ? Number(e.target.value) : "")}
+              onChange={(e) => {
+                setHasEdited(true);
+                setWeight(e.target.value ? Number(e.target.value) : "");
+              }}
               className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] font-bold"
             />
           </div>
@@ -242,7 +281,10 @@ export default function ProfilePage() {
           <input
             type="text"
             value={address}
-            onChange={(e) => setAddress(e.target.value)}
+            onChange={(e) => {
+              setHasEdited(true);
+              setAddress(e.target.value);
+            }}
             placeholder={language === "mm" ? "ဥပမာ - ကမာရွတ်မြို့နယ်၊ ရန်ကုန်" : "e.g. Kamayut, Yangon"}
             className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
           />
@@ -263,7 +305,10 @@ export default function ProfilePage() {
               <button
                 key={c.id}
                 type="button"
-                onClick={() => setCookingTimePref(c.id)}
+                onClick={() => {
+                  setHasEdited(true);
+                  setCookingTimePref(c.id);
+                }}
                 className={`p-3 rounded-2xl text-xs font-bold text-center border transition-all ${cookingTimePref === c.id
                     ? "bg-[var(--color-muted)] border-[var(--color-primary)] text-[var(--color-primary)] shadow-xs"
                     : "bg-stone-50 border-stone-200 text-stone-700 hover:bg-stone-100"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useTheme } from "./ThemeProvider";
 import { useApp } from "@/context/AppContext";
 import {
@@ -21,6 +21,15 @@ export function ThemePreview() {
   const { language } = useApp();
   const [isOpen, setIsOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   const monthlyList = allThemes.filter((t) => !t.isFestival && t.myanmarMonth > 0);
 
   const handleSelectTheme = (id: string) => {
@@ -30,7 +39,7 @@ export function ThemePreview() {
   return (
     <>
       {/* Floating Trigger Button */}
-      <div className="fixed bottom-5 right-5 z-40">
+      <div className="fixed bottom-20 right-4 md:bottom-5 md:right-5 z-40">
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="flex items-center gap-2 px-4 py-2.5 rounded-full shadow-lg text-xs font-bold text-white transition-all transform hover:scale-105 active:scale-95 border border-white/20"

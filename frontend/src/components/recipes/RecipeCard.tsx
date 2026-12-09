@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/Icons";
 import recipeImagesData from "@/data/recipe_images.json";
 import { computeRecipeDifficulty } from "@/lib/recipe-difficulty";
+import { addRecipeToWeeklyPlan } from "@/lib/plan-storage";
 
 interface RecipeImageEntry {
   image_url: string;
@@ -57,51 +58,18 @@ export function RecipeCard({
     e.preventDefault();
     e.stopPropagation();
 
-    // 1. Update grocery list recipes
-    const savedRecipesRaw = localStorage.getItem("zaychin_grocery_recipes");
-    let currentIds: string[] = [];
-    try {
-      currentIds = savedRecipesRaw ? JSON.parse(savedRecipesRaw) : [];
-      if (!Array.isArray(currentIds)) currentIds = [];
-    } catch {
-      currentIds = [];
-    }
-
-    if (!currentIds.includes(recipe.id)) {
-      currentIds.push(recipe.id);
-      localStorage.setItem("zaychin_grocery_recipes", JSON.stringify(currentIds));
-    }
-
-    // 2. Update weekly plan schedule if stored
-    const savedPlanRaw = localStorage.getItem("zaychin_weekly_plan");
-    if (savedPlanRaw) {
-      try {
-        const parsed = JSON.parse(savedPlanRaw);
-        if (parsed && Array.isArray(parsed.schedule)) {
-          parsed.schedule.push({
-            day_of_week: (parsed.schedule.length % 7) + 1,
-            meal_type: "dinner",
-            recipe_id: recipe.id,
-            recipe_name_en: recipe.name_en,
-            recipe_name_mm: recipe.name_mm,
-            category: recipe.category,
-            estimated_cost_mmk: recipe.estimated_cost_mmk || 2500,
-            calories_kcal: recipe.calories_kcal_per_serving || 280,
-            protein_g: recipe.protein_g_per_serving || 14,
-          });
-          localStorage.setItem("zaychin_weekly_plan", JSON.stringify(parsed));
-        }
-      } catch {}
-    }
-
-    // 3. Dispatch storage event so all pages sync immediately
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("zaychin_recipes_updated", {
-          detail: { recipeIds: currentIds },
-        })
-      );
-    }
+    addRecipeToWeeklyPlan({
+      id: recipe.id,
+      name_en: recipe.name_en,
+      name_mm: recipe.name_mm,
+      category: recipe.category,
+      servings: recipe.servings,
+      cooking_time_minutes: recipe.cooking_time_minutes,
+      estimated_cost_mmk: recipe.estimated_cost_mmk,
+      calories_kcal_per_serving: recipe.calories_kcal_per_serving,
+      protein_g_per_serving: recipe.protein_g_per_serving,
+      tags: recipe.tags,
+    });
 
     setAddedToPlan(true);
     setTimeout(() => setAddedToPlan(false), 2200);

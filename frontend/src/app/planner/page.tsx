@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState, useEffect, useCallback } from "react";
+import React, { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/context/AppContext";
@@ -13,8 +13,16 @@ import {
   SearchIcon,
   CheckCircleIcon
 } from "@/components/ui/Icons";
-import { generateMealPlan, getMealReplacementOptions } from "@/lib/api";
+import { generateMealPlan, getMealReplacementOptions, getRecipeDetail } from "@/lib/api";
 import { completeKitchenQuest } from "@/lib/gamification";
+import {
+  recomputeMealPlanMetrics,
+  mergeRecipesIntoPlan,
+  getPendingPlanRecipeIds,
+  clearPendingPlanRecipeIds,
+  clearPinnedPlanIds,
+  PlanRecipeInput,
+} from "@/lib/plan-storage";
 import { MealPlanGenerateResponse, MealSlotRecommendation, ReplacementOption } from "@/types";
 
 const DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -25,7 +33,6 @@ function PlannerContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const addRecipeParam = searchParams.get("addRecipe");
-  const viewMode = searchParams.get("view");
 
   // Form State
   const [householdSize, setHouseholdSize] = useState<number>(2);
@@ -35,15 +42,40 @@ function PlannerContent() {
   const [showOtherInput, setShowOtherInput] = useState<boolean>(false);
   const [otherInputText, setOtherInputText] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
+  const [planError, setPlanError] = useState<string | null>(null);
   const [plan, setPlan] = useState<MealPlanGenerateResponse | null>(null);
   // Replacement Modal State
   const [activeSlot, setActiveSlot] = useState<MealSlotRecommendation | null>(null);
   const [replacementCandidates, setReplacementCandidates] = useState<ReplacementOption[]>([]);
   const [loadingReplacements, setLoadingReplacements] = useState<boolean>(false);
 
+  const hasInitializedRef = useRef<boolean>(false);
+  const prevCityRef = useRef<string>(city);
+
+  const persistPlan = useCallback((nextPlan: MealPlanGenerateResponse, hh: number, resetChecks = false) => {
+    setPlan(nextPlan);
+    if (nextPlan && nextPlan.schedule && nextPlan.schedule.length > 0) {
+      completeKitchenQuest("plannedWeek", 25);
+      localStorage.setItem("zaychin_weekly_plan", JSON.stringify(nextPlan));
+      const uniqueIds = Array.from(new Set(nextPlan.schedule.map((s) => s.recipe_id)));
+      localStorage.setItem("zaychin_grocery_recipes", JSON.stringify(uniqueIds));
+      localStorage.setItem("zaychin_grocery_household", hh.toString());
+      if (resetChecks) {
+        localStorage.removeItem(`zaychin_checked_${nextPlan.city}`);
+        localStorage.removeItem("zaychin_grocery_checked");
+      }
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("zaychin_recipes_updated", { detail: { recipeIds: uniqueIds, household: hh } }));
+      }
+    }
+  }, []);
+
   const fetchPlan = useCallback(async (overrides?: Record<string, unknown>) => {
     setLoading(true);
+    setPlanError(null);
     try {
+      const targetCity = (overrides?.city as string) || city;
+      const targetHh = (overrides?.household_size as number) || householdSize;
       const budgetNum = weeklyBudget !== "" ? Number(weeklyBudget) : undefined;
       const res = await generateMealPlan({
         city,
@@ -54,48 +86,140 @@ function PlannerContent() {
         plan_duration_days: 7,
         ...overrides,
       });
-      setPlan(res);
-      if (res && res.schedule && res.schedule.length > 0) {
-        completeKitchenQuest("plannedWeek", 25);
-        localStorage.setItem("zaychin_weekly_plan", JSON.stringify(res));
-        const uniqueIds = Array.from(new Set(res.schedule.map((s) => s.recipe_id)));
-        localStorage.setItem("zaychin_grocery_recipes", JSON.stringify(uniqueIds));
-        localStorage.setItem("zaychin_grocery_household", householdSize.toString());
-        // Clear checked items in grocery list so the new plan has fresh checkboxes
-        localStorage.removeItem(`zaychin_checked_${city}`);
-        localStorage.removeItem("zaychin_grocery_checked");
-        // Dispatch storage update event so grocery list synchronizes immediately
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("zaychin_recipes_updated", { detail: { recipeIds: uniqueIds, household: householdSize } }));
-        }
-      }
+      clearPinnedPlanIds();
+      clearPendingPlanRecipeIds();
+      prevCityRef.current = targetCity;
+      persistPlan(res, targetHh, true);
+      return res;
     } catch (err) {
       console.error("Error generating meal plan:", err);
+      setPlanError(
+        language === "mm"
+          ? "အစားအစာဇယား တွက်ချက်ရာတွင် အခက်အခဲ ဖြစ်ပေါ်နေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။"
+          : "Unable to generate meal plan right now. Please try again."
+      );
+      return null;
     } finally {
       setLoading(false);
     }
-  }, [city, householdSize, weeklyBudget, mealsPerDay, selectedDietary]);
+  }, [city, householdSize, weeklyBudget, mealsPerDay, selectedDietary, language, persistPlan]);
 
-  // Initial plan load (preserve saved weekly recipes when returning via ?view=week)
+  // Helper to resolve recipe IDs into PlanRecipeInput objects for merging
+  const loadPendingInputs = useCallback(async (ids: string[], targetCity: string): Promise<PlanRecipeInput[]> => {
+    const resolved: PlanRecipeInput[] = [];
+    for (const id of ids) {
+      try {
+        const detail = await getRecipeDetail(id, 1, targetCity);
+        resolved.push({
+          id: detail.id,
+          name_en: detail.name_en,
+          name_mm: detail.name_mm,
+          category: detail.category,
+          servings: detail.servings || 1,
+          cooking_time_minutes: detail.cooking_time_minutes,
+          estimated_cost_mmk: detail.cost_breakdown?.estimated_cost_mmk ?? detail.estimated_cost_mmk,
+          calories_kcal_per_serving: detail.nutrition_breakdown?.per_serving?.calories_kcal ?? detail.calories_kcal_per_serving,
+          protein_g_per_serving: detail.nutrition_breakdown?.per_serving?.protein_g ?? detail.protein_g_per_serving,
+          tags: detail.tags,
+        });
+      } catch {
+        // Skip invalid recipe IDs without breaking planner
+      }
+    }
+    return resolved;
+  }, []);
+
+  // Restore saved plan across Browser Back / Nav transitions, and apply ?addRecipe= or queued additions
   useEffect(() => {
-    if (viewMode === "week") {
+    let active = true;
+    async function initPlanner() {
+      const pendingIds = Array.from(
+        new Set([
+          ...getPendingPlanRecipeIds(),
+          ...(addRecipeParam ? [addRecipeParam] : []),
+        ])
+      );
+
+      let restored: MealPlanGenerateResponse | null = null;
       const savedPlan = localStorage.getItem("zaychin_weekly_plan");
       if (savedPlan) {
         try {
           const parsed = JSON.parse(savedPlan) as MealPlanGenerateResponse;
           if (parsed && Array.isArray(parsed.schedule) && parsed.schedule.length > 0) {
-            setPlan(parsed);
-            setHouseholdSize(parsed.household_size || 2);
-            setLoading(false);
-            return;
+            restored = parsed;
           }
         } catch {
-          // Fall back to generating plan
+          restored = null;
         }
       }
+
+      if (restored) {
+        const hh = restored.household_size || 2;
+        const distinctMeals = new Set(restored.schedule.map((s) => s.meal_type)).size;
+        setHouseholdSize(hh);
+        setMealsPerDay(distinctMeals === 2 ? 2 : 3);
+        if (restored.target_budget_mmk) {
+          setWeeklyBudget(restored.target_budget_mmk);
+        }
+        prevCityRef.current = restored.city || city;
+
+        if (pendingIds.length > 0) {
+          const inputs = await loadPendingInputs(pendingIds, restored.city || city);
+          if (!active) return;
+          const merged = mergeRecipesIntoPlan(restored, inputs);
+          clearPendingPlanRecipeIds();
+          persistPlan(merged, hh, false);
+        } else {
+          setPlan(restored);
+        }
+        setLoading(false);
+        hasInitializedRef.current = true;
+        if (addRecipeParam) {
+          router.replace("/planner", { scroll: false });
+        }
+        return;
+      }
+
+      const generated = await fetchPlan();
+      if (!active) return;
+      if (generated && pendingIds.length > 0) {
+        const inputs = await loadPendingInputs(pendingIds, generated.city || city);
+        if (!active) return;
+        const merged = mergeRecipesIntoPlan(generated, inputs);
+        clearPendingPlanRecipeIds();
+        persistPlan(merged, generated.household_size || householdSize, false);
+      }
+      hasInitializedRef.current = true;
+      if (addRecipeParam) {
+        router.replace("/planner", { scroll: false });
+      }
     }
-    fetchPlan();
-  }, [fetchPlan, viewMode]);
+
+    initPlanner();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addRecipeParam]);
+
+  // If city changes externally (e.g. via Navbar sidebar), recalculate plan pricing for new city
+  useEffect(() => {
+    if (!hasInitializedRef.current) return;
+    if (prevCityRef.current !== city) {
+      prevCityRef.current = city;
+      fetchPlan({ city });
+    }
+  }, [city, fetchPlan]);
+
+  // Dismiss swap modal on Escape key
+  useEffect(() => {
+    if (!activeSlot) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveSlot(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeSlot]);
 
   const handleToggleDietary = (key: string) => {
     const updated = selectedDietary.includes(key)
@@ -165,27 +289,11 @@ function PlannerContent() {
       return item;
     });
 
-    // Recompute total cost
-    const newTotal = updatedSchedule.reduce((acc, curr) => acc + curr.estimated_cost_mmk, 0);
-    const variance = plan.target_budget_mmk ? plan.target_budget_mmk - newTotal : null;
-
-    const updatedPlan: MealPlanGenerateResponse = {
+    const updatedPlan = recomputeMealPlanMetrics({
       ...plan,
       schedule: updatedSchedule,
-      estimated_total_cost_mmk: Math.round(newTotal),
-      budget_variance_mmk: variance !== null ? Math.round(variance) : null,
-      is_budget_exceeded: variance !== null ? variance < 0 : false,
-    };
-    setPlan(updatedPlan);
-    localStorage.setItem("zaychin_weekly_plan", JSON.stringify(updatedPlan));
-
-    // Immediately sync to grocery list localStorage
-    const uniqueIds = Array.from(new Set(updatedSchedule.map((s) => s.recipe_id)));
-    localStorage.setItem("zaychin_grocery_recipes", JSON.stringify(uniqueIds));
-    localStorage.setItem("zaychin_grocery_household", householdSize.toString());
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("zaychin_recipes_updated", { detail: { recipeIds: uniqueIds, household: householdSize } }));
-    }
+    });
+    persistPlan(updatedPlan, householdSize, false);
 
     setActiveSlot(null);
   };
@@ -268,6 +376,7 @@ function PlannerContent() {
               <button
                 type="button"
                 onClick={() => {
+                  prevCityRef.current = "Yangon";
                   setCity("Yangon");
                   fetchPlan({ city: "Yangon" });
                 }}
@@ -282,6 +391,7 @@ function PlannerContent() {
               <button
                 type="button"
                 onClick={() => {
+                  prevCityRef.current = "Mandalay";
                   setCity("Mandalay");
                   fetchPlan({ city: "Mandalay" });
                 }}
@@ -558,6 +668,18 @@ function PlannerContent() {
             {language === "mm" ? "အစားအစာဇယား တွက်ချက်နေပါသည်..." : "Constructing optimized meal schedule..."}
           </p>
         </div>
+      ) : planError && !plan ? (
+        <div className="bg-white rounded-3xl border border-red-200 p-8 text-center space-y-4">
+          <p className="text-sm font-bold text-red-700">{planError}</p>
+          <button
+            type="button"
+            onClick={() => fetchPlan()}
+            className="px-6 py-2.5 rounded-xl text-white font-bold text-xs shadow-sm"
+            style={{ backgroundColor: "var(--color-primary)" }}
+          >
+            {language === "mm" ? "အပတ်စဉ် ဇယား အသစ်ပြန်ဆွဲမည်" : "Regenerate Plan"}
+          </button>
+        </div>
       ) : plan ? (
         <div id="weekly-schedule" className="space-y-4">
           {[1, 2, 3, 4, 5, 6, 7].map((dayNum) => {
@@ -615,9 +737,9 @@ function PlannerContent() {
 
                 {/* Vertical / Responsive Grid for the Day's Meals */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {dayMeals.map((meal) => (
+                  {dayMeals.map((meal, idx) => (
                     <div
-                      key={meal.meal_type}
+                      key={`${meal.day_of_week}-${meal.meal_type}-${meal.recipe_id}-${idx}`}
                       className="p-4 bg-stone-50/70 hover:bg-[var(--color-muted)]/15 rounded-2xl border border-stone-200/80 space-y-2.5 transition-all flex flex-col justify-between"
                     >
                       <div className="space-y-1.5">
@@ -680,8 +802,14 @@ function PlannerContent() {
 
       {/* Meal Replacement Modal */}
       {activeSlot && (
-        <div className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-stone-200 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+        <div
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setActiveSlot(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-stone-200 space-y-5 animate-in fade-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <div>
                 <span className="text-xs uppercase font-extrabold text-emerald-700 block">

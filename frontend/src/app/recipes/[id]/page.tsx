@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { getRecipeDetail } from "@/lib/api";
 import { completeKitchenQuest } from "@/lib/gamification";
+import { addRecipeToWeeklyPlan } from "@/lib/plan-storage";
 import { RecipeDetail } from "@/types";
 import {
   CookingPotIcon,
@@ -46,43 +47,18 @@ function RecipeDetailContent() {
   const handleAddToPlan = () => {
     if (!recipe) return;
     completeKitchenQuest("pickedDish", 15);
-    const savedRecipesRaw = localStorage.getItem("zaychin_grocery_recipes");
-    let currentIds: string[] = [];
-    try {
-      currentIds = savedRecipesRaw ? JSON.parse(savedRecipesRaw) : [];
-      if (!Array.isArray(currentIds)) currentIds = [];
-    } catch {
-      currentIds = [];
-    }
-    if (!currentIds.includes(recipe.id)) {
-      currentIds.push(recipe.id);
-      localStorage.setItem("zaychin_grocery_recipes", JSON.stringify(currentIds));
-    }
-
-    const savedPlanRaw = localStorage.getItem("zaychin_weekly_plan");
-    if (savedPlanRaw) {
-      try {
-        const parsed = JSON.parse(savedPlanRaw);
-        if (parsed && Array.isArray(parsed.schedule)) {
-          parsed.schedule.push({
-            day_of_week: (parsed.schedule.length % 7) + 1,
-            meal_type: "dinner",
-            recipe_id: recipe.id,
-            recipe_name_en: recipe.name_en,
-            recipe_name_mm: recipe.name_mm,
-            category: recipe.category,
-            estimated_cost_mmk: recipe.estimated_cost_mmk || 2500,
-            calories_kcal: recipe.calories_kcal_per_serving || 280,
-            protein_g: recipe.protein_g_per_serving || 14,
-          });
-          localStorage.setItem("zaychin_weekly_plan", JSON.stringify(parsed));
-        }
-      } catch { }
-    }
-
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("zaychin_recipes_updated", { detail: { recipeIds: currentIds } }));
-    }
+    addRecipeToWeeklyPlan({
+      id: recipe.id,
+      name_en: recipe.name_en,
+      name_mm: recipe.name_mm,
+      category: recipe.category,
+      servings: recipe.servings || servings,
+      cooking_time_minutes: recipe.cooking_time_minutes,
+      estimated_cost_mmk: recipe.cost_breakdown?.estimated_cost_mmk ?? recipe.estimated_cost_mmk,
+      calories_kcal_per_serving: recipe.nutrition_breakdown?.per_serving?.calories_kcal ?? recipe.calories_kcal_per_serving,
+      protein_g_per_serving: recipe.nutrition_breakdown?.per_serving?.protein_g ?? recipe.protein_g_per_serving,
+      tags: recipe.tags,
+    });
 
     setAddedPlan(true);
     setTimeout(() => setAddedPlan(false), 2200);
@@ -91,8 +67,13 @@ function RecipeDetailContent() {
   const handleAddToGrocery = () => {
     if (!recipe) return;
     const singleRecipeIds = [recipe.id];
+    const prevSaved = localStorage.getItem("zaychin_grocery_recipes");
     localStorage.setItem("zaychin_grocery_recipes", JSON.stringify(singleRecipeIds));
     localStorage.setItem("zaychin_grocery_household", servings.toString());
+    if (prevSaved !== JSON.stringify(singleRecipeIds)) {
+      localStorage.removeItem(`zaychin_checked_${city}`);
+      localStorage.removeItem("zaychin_grocery_checked");
+    }
     if (typeof window !== "undefined") {
       window.dispatchEvent(
         new CustomEvent("zaychin_recipes_updated", {
@@ -103,7 +84,7 @@ function RecipeDetailContent() {
     setAddedGrocery(true);
     setTimeout(() => {
       router.push(`/grocery-list?recipes=${recipe.id}&household=${servings}&updated=${Date.now()}`);
-    }, 350);
+    }, 250);
   };
 
   useEffect(() => {

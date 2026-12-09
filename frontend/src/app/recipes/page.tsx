@@ -15,25 +15,34 @@ import {
 import { computeRecipeDifficulty, DifficultyLevel } from "@/lib/recipe-difficulty";
 
 function RecipeExplorerContent() {
-  const { language, city, t, userProfile } = useApp();
+  const { language, city } = useApp();
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const initialSearch = searchParams.get("search") || "";
   const initialCategory = searchParams.get("category") || "";
+  const initialDifficulty = (searchParams.get("difficulty") as DifficultyLevel | "all") || "all";
 
   const [search, setSearch] = useState(initialSearch);
   const [activeCategory, setActiveCategory] = useState(initialCategory);
-  const [activeDifficulty, setActiveDifficulty] = useState<DifficultyLevel | "all">(
-    userProfile?.cooking_time_preference && userProfile.cooking_time_preference !== "any"
-      ? (userProfile.cooking_time_preference as DifficultyLevel)
-      : "all"
-  );
+  const [activeDifficulty, setActiveDifficulty] = useState<DifficultyLevel | "all">(initialDifficulty);
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
   const [categories, setCategories] = useState<CategoryCount[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [page, setPage] = useState(1);
   const pageSize = 12;
+
+  // Keep filters in sync with URL searchParams across navigation / browser Back-Forward
+  const urlParamSignature = searchParams.toString();
+  const [prevUrlSignature, setPrevUrlSignature] = useState(urlParamSignature);
+  if (urlParamSignature !== prevUrlSignature) {
+    setPrevUrlSignature(urlParamSignature);
+    setSearch(searchParams.get("search") || "");
+    setActiveCategory(searchParams.get("category") || "");
+    setActiveDifficulty((searchParams.get("difficulty") as DifficultyLevel | "all") || "all");
+    setPage(1);
+  }
 
   // Load categories once
   useEffect(() => {
@@ -53,6 +62,7 @@ function RecipeExplorerContent() {
     async function loadData() {
       try {
         setLoading(true);
+        setLoadError(false);
         // Fetch up to 200 recipes so client can accurately filter by difficulty & category
         const data = await getRecipes({
           page: 1,
@@ -64,6 +74,7 @@ function RecipeExplorerContent() {
         setRecipes(data.recipes);
       } catch (err) {
         console.error("Error loading recipes:", err);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -243,6 +254,21 @@ function RecipeExplorerContent() {
             <div key={i} className="h-56 bg-stone-100 rounded-3xl animate-pulse" />
           ))}
         </div>
+      ) : loadError ? (
+        <div className="text-center py-16 bg-white rounded-3xl border border-red-200 p-8 space-y-4 shadow-xs">
+          <CookingPotIcon className="w-12 h-12 text-red-400 mx-auto" />
+          <h3 className="text-lg font-bold text-stone-800">
+            {language === "mm" ? "ဟင်းချက်နည်းများ ဖွင့်၍မရပါ" : "Unable to load recipes"}
+          </h3>
+          <button
+            type="button"
+            onClick={handleClearFilters}
+            className="px-4 py-2 text-white text-xs font-bold rounded-xl shadow-xs"
+            style={{ backgroundColor: "var(--color-primary)" }}
+          >
+            {language === "mm" ? "မူလအတိုင်း ပြန်ပြမည်" : "Reset Filters"}
+          </button>
+        </div>
       ) : paginatedRecipes.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-3xl border border-stone-200 p-8 space-y-4 shadow-xs">
           <CookingPotIcon className="w-12 h-12 text-stone-400 mx-auto" />
@@ -277,7 +303,10 @@ function RecipeExplorerContent() {
           <button
             type="button"
             disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
+            onClick={() => {
+              setPage(page - 1);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-stone-200 bg-white hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             {language === "mm" ? "ရှေ့သို့" : "Previous"}
@@ -290,7 +319,10 @@ function RecipeExplorerContent() {
           <button
             type="button"
             disabled={page >= totalPages}
-            onClick={() => setPage(page + 1)}
+            onClick={() => {
+              setPage(page + 1);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
             className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-stone-200 bg-white hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             {language === "mm" ? "နောက်သို့" : "Next"}

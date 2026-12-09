@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState, useEffect, useMemo } from "react";
+import React, { Suspense, useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useApp } from "@/context/AppContext";
@@ -51,6 +51,7 @@ function GroceryListContent() {
   const [householdSize, setHouseholdSize] = useState<number>(2);
   const [recipeIds, setRecipeIds] = useState<string[]>(["R0001", "R0002", "R0003", "R0004", "R0005"]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [groceryList, setGroceryList] = useState<GroceryListResponse | null>(null);
 
   // Checklist of items bought at market (for Step 3)
@@ -85,8 +86,12 @@ function GroceryListContent() {
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [recipeSearch, setRecipeSearch] = useState<string>("");
 
+  const lastAppliedUrlSigRef = useRef<string | null>(null);
+  const hasLoadedInitialRef = useRef<boolean>(false);
+
   const fetchGroceryList = async (recipes: string[], hh: number, currentCity: string) => {
     setLoading(true);
+    setFetchError(null);
     try {
       const res = await generateGroceryList({
         city: currentCity,
@@ -95,7 +100,7 @@ function GroceryListContent() {
       });
       setGroceryList(res);
 
-      // Pre-seed pantry defaults for review step
+      // Pre-seed pantry defaults for review step when none are toggled yet
       const initialAtHome: Record<string, boolean> = {};
       if (res && res.groups) {
         res.groups.forEach((g) => {
@@ -123,30 +128,43 @@ function GroceryListContent() {
       }
     } catch (err) {
       console.error("Error generating grocery list:", err);
+      setFetchError(
+        language === "mm"
+          ? "ဈေးဝယ်စာရင်း ဖွင့်ရာတွင် အခက်အခဲ ဖြစ်ပေါ်နေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။"
+          : "Unable to load grocery list right now. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   // Function to load recipes & fetch list
-  const syncAndFetch = (overrideRecipes?: string[], overrideHh?: number) => {
+  const syncAndFetch = (overrideRecipes?: string[], overrideHh?: number, isExplicitNav = false) => {
     const paramRecipes = searchParams.get("recipes");
     const paramHousehold = searchParams.get("household");
 
     let ids = overrideRecipes || [];
 
-    // 1. Explicit URL ?recipes= parameter takes precedence (e.g. clicking Generate Grocery List from a single recipe)
-    if (ids.length === 0 && paramRecipes) {
+    // 1. Explicit URL ?recipes= parameter takes precedence on fresh navigation from Recipe/Planner
+    if (ids.length === 0 && paramRecipes && isExplicitNav) {
       ids = paramRecipes.split(",").map((s) => s.trim()).filter(Boolean);
       if (ids.length > 0) {
-        localStorage.setItem("zaychin_grocery_recipes", JSON.stringify(ids));
+        const prevRaw = localStorage.getItem("zaychin_grocery_recipes");
+        const nextRaw = JSON.stringify(ids);
+        localStorage.setItem("zaychin_grocery_recipes", nextRaw);
         setStep(1);
         setAtHomeItems({});
         setHasCelebrated(false);
+        setShowCelebration(false);
+        if (prevRaw !== nextRaw) {
+          localStorage.removeItem(`zaychin_checked_${city}`);
+          localStorage.removeItem("zaychin_grocery_checked");
+          setCheckedItems({});
+        }
       }
     }
 
-    // 2. Fallback to localStorage (saved plan from planner or manual additions)
+    // 2. Fallback to localStorage (saved plan, manual edits, or city change preserving list)
     if (ids.length === 0) {
       const savedRecipesRaw = localStorage.getItem("zaychin_grocery_recipes");
       if (savedRecipesRaw) {
@@ -168,13 +186,15 @@ function GroceryListContent() {
 
     let hh = overrideHh || 2;
     if (!overrideHh) {
-      if (paramHousehold) {
+      if (paramHousehold && isExplicitNav) {
         hh = parseInt(paramHousehold, 10) || 2;
         localStorage.setItem("zaychin_grocery_household", hh.toString());
       } else {
         const savedHousehold = localStorage.getItem("zaychin_grocery_household");
         if (savedHousehold) {
           hh = parseInt(savedHousehold, 10) || 2;
+        } else if (paramHousehold) {
+          hh = parseInt(paramHousehold, 10) || 2;
         }
       }
     }
@@ -184,10 +204,44 @@ function GroceryListContent() {
     fetchGroceryList(ids, hh, city);
   };
 
-  // Initial load
+  // Sync URL navigation once per query signature; preserve step, dishes, and pantry selections on city switches
+  const urlQuerySig = searchParams.toString();
   useEffect(() => {
-    syncAndFetch();
-  }, [city, searchParams]);
+    const paramRecipes = searchParams.get("recipes");
+    const isNewUrlNav = Boolean(paramRecipes && urlQuerySig !== lastAppliedUrlSigRef.current);
+    if (isNewUrlNav) {
+      lastAppliedUrlSigRef.current = urlQuerySig;
+      hasLoadedInitialRef.current = true;
+      syncAndFetch(undefined, undefined, true);
+      return;
+    }
+
+    if (!hasLoadedInitialRef.current) {
+      hasLoadedInitialRef.current = true;
+      if (paramRecipes) {
+        lastAppliedUrlSigRef.current = urlQuerySig;
+      }
+      syncAndFetch(undefined, undefined, Boolean(paramRecipes));
+      return;
+    }
+
+    // Subsequent runs (e.g. Navbar city toggle): refresh prices while keeping active step, dishes, household & pantry exclusions
+    fetchGroceryList(recipeIds, householdSize, city);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, urlQuerySig]);
+
+  // Dismiss open modals on Escape key
+  useEffect(() => {
+    if (!showAddModal && !showCelebration) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowAddModal(false);
+        setShowCelebration(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showAddModal, showCelebration]);
 
   // Reactive listener: Updates automatically whenever recipes or meal plans change
   useEffect(() => {
@@ -219,10 +273,10 @@ function GroceryListContent() {
       if (savedRecipesRaw) {
         try {
           const parsed = JSON.parse(savedRecipesRaw);
-          if (Array.isArray(parsed) && JSON.stringify(parsed) !== JSON.stringify(recipeIds)) {
-            syncAndFetch(parsed);
+          if (Array.isArray(parsed) && parsed.length > 0 && JSON.stringify(parsed) !== JSON.stringify(recipeIds)) {
+            syncAndFetch(parsed, householdSize);
           }
-        } catch (e) { }
+        } catch { }
       }
     };
 
@@ -235,7 +289,8 @@ function GroceryListContent() {
       window.removeEventListener("zaychin_recipes_updated", handleCustomUpdate);
       window.removeEventListener("focus", handleWindowFocus);
     };
-  }, [recipeIds]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recipeIds, city, householdSize]);
 
   // Changing household size
   const handleHouseholdChange = (newHh: number) => {
@@ -643,18 +698,35 @@ function GroceryListContent() {
             {/* Step 1 Action Bar: Advance to Step 2 Review */}
             <div className="pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-xs text-stone-500">
-                {allRawItems.length} {language === "mm" ? "မျိုး စုစုပေါင်း ပါဝင်ပစ္စည်း လိုအပ်ပါသည်" : "total ingredients aggregated"}
+                {loading
+                  ? (language === "mm" ? "ပါဝင်ပစ္စည်းများ တွက်ချက်နေပါသည်..." : "Calculating ingredients...")
+                  : `${allRawItems.length} ${language === "mm" ? "မျိုး စုစုပေါင်း ပါဝင်ပစ္စည်း လိုအပ်ပါသည်" : "total ingredients aggregated"}`}
               </div>
               <button
                 type="button"
+                disabled={loading || !groceryList}
                 onClick={() => setStep(2)}
-                className="w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-sm text-white shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 hover:opacity-95"
+                className="w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-sm text-white shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 hover:opacity-95"
                 style={{ backgroundColor: "var(--color-primary)" }}
               >
                 <span>{language === "mm" ? "အိမ်ရှိပစ္စည်းများ စစ်ဆေးဖယ်ထုတ်ရန်" : "Review At-Home Items"}</span>
               </button>
             </div>
           </div>
+
+          {fetchError && !groceryList && (
+            <div className="bg-white rounded-3xl p-6 border border-red-200 text-center space-y-3">
+              <p className="text-xs sm:text-sm font-bold text-red-700">{fetchError}</p>
+              <button
+                type="button"
+                onClick={() => fetchGroceryList(recipeIds, householdSize, city)}
+                className="px-5 py-2 rounded-xl text-white font-bold text-xs shadow-xs"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              >
+                {language === "mm" ? "ထပ်မံကြိုးစားမည်" : "Try Again"}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -831,7 +903,41 @@ function GroceryListContent() {
           </div>
 
           {/* Categorized Grocery Aisles Shopping Checklist */}
-          {groceryList && (
+          {loading ? (
+            <div className="bg-white rounded-3xl p-12 border border-[var(--color-border)] text-center space-y-3">
+              <div className="w-10 h-10 border-4 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-xs font-semibold text-stone-500">
+                {language === "mm" ? "ဈေးဝယ်စာရင်း တွက်ချက်နေပါသည်..." : "Updating grocery checklist..."}
+              </p>
+            </div>
+          ) : fetchError && !groceryList ? (
+            <div className="bg-white rounded-3xl p-8 border border-red-200 text-center space-y-3">
+              <p className="text-xs sm:text-sm font-bold text-red-700">{fetchError}</p>
+              <button
+                type="button"
+                onClick={() => fetchGroceryList(recipeIds, householdSize, city)}
+                className="px-5 py-2 rounded-xl text-white font-bold text-xs shadow-xs"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              >
+                {language === "mm" ? "ထပ်မံကြိုးစားမည်" : "Try Again"}
+              </button>
+            </div>
+          ) : groceryList && finalItemsToBuy.length === 0 ? (
+            <div className="bg-white rounded-3xl p-8 border border-[var(--color-border)] text-center space-y-4">
+              <p className="text-sm font-bold text-stone-800">
+                {language === "mm"
+                  ? "ပါဝင်ပစ္စည်းများ အားလုံးကို အိမ်တွင်ရှိပြီးအဖြစ် ရွေးချယ်ထားပါသည်။"
+                  : "All ingredients are marked as already available at home."}
+              </p>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition-all"
+              >
+                {language === "mm" ? "အိမ်ရှိပစ္စည်းများ ပြန်လည်စစ်ဆေးမည်" : "Review Pantry"}
+              </button>
+            </div>
+          ) : groceryList && (
             <div className="space-y-6">
               {groceryList.groups.map((group) => {
                 const groupBuyableItems = group.items.filter(
@@ -940,8 +1046,14 @@ function GroceryListContent() {
       {/* ALL ITEMS CHECKED AS BOUGHT: CELEBRATION POP-UP MODAL      */}
       {/* ========================================================= */}
       {showCelebration && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-5 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-200">
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-300"
+          onClick={() => setShowCelebration(false)}
+        >
+          <div
+            className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-5 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-16 h-16 rounded-full bg-[var(--color-muted)] text-[var(--color-primary)] mx-auto flex items-center justify-center animate-bounce shadow-md">
               <CheckIcon className="w-8 h-8" />
             </div>
@@ -961,11 +1073,13 @@ function GroceryListContent() {
 
             <div className="p-4 bg-[var(--color-muted)]/50 rounded-2xl border border-[var(--color-border)] text-xs font-bold text-stone-800 space-y-1">
               <div className="flex justify-between">
-                <span>Total Items Bought:</span>
-                <span className="font-extrabold text-[var(--color-primary)]">{totalCount} items</span>
+                <span>{language === "mm" ? "စုစုပေါင်း ဝယ်ယူပြီးပစ္စည်း:" : "Total Items Bought:"}</span>
+                <span className="font-extrabold text-[var(--color-primary)]">
+                  {totalCount} {language === "mm" ? "မျိုး" : "items"}
+                </span>
               </div>
               <div className="flex justify-between">
-                <span>Pantry Savings Achieved:</span>
+                <span>{language === "mm" ? "အိမ်ရှိပစ္စည်း ချွေတာငွေ:" : "Pantry Savings Achieved:"}</span>
                 <span className="font-extrabold text-emerald-700">+{pantryStockSavings.toLocaleString()} MMK</span>
               </div>
             </div>
@@ -993,8 +1107,14 @@ function GroceryListContent() {
 
       {/* Add Recipe Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl border border-stone-200 animate-in fade-in zoom-in-95 duration-150">
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowAddModal(false)}
+        >
+          <div
+            className="bg-white rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl border border-stone-200 animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-stone-900 flex items-center gap-2">
                 <CookingPotIcon className="w-5 h-5 text-[var(--color-primary)]" />
