@@ -563,7 +563,7 @@ export function getLocalGroceryList(params: {
     for (const ing of r.ingredients || []) {
       const iid = ing.ingredient_id;
       const unit = ing.normalized_unit || ing.unit || "g";
-      const key = `${iid}_${unit}`;
+      const key = (ing.name_en || iid).trim().toLowerCase();
       const qty = (ing.normalized_quantity || 100) * multiplier;
 
       if (!aggregated[key]) {
@@ -577,7 +577,21 @@ export function getLocalGroceryList(params: {
           category: inferAisle(ing.name_en, r.category),
         };
       } else {
-        aggregated[key].total_quantity += qty;
+        // Merge duplicate ingredients even if one recipe uses grams and another uses pieces
+        const existing = aggregated[key];
+        if (existing.unit === unit) {
+          existing.total_quantity += qty;
+        } else if (existing.unit === "g" && unit === "piece") {
+          existing.total_quantity += qty * 15;
+        } else if (existing.unit === "piece" && unit === "g") {
+          existing.total_quantity = existing.total_quantity * 15 + qty;
+          existing.unit = "g";
+        } else if (existing.unit === "to_taste") {
+          existing.unit = unit;
+          existing.total_quantity = qty;
+        } else if (unit !== "to_taste") {
+          existing.total_quantity += qty;
+        }
       }
     }
   }

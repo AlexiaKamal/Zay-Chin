@@ -173,7 +173,7 @@ export function RecipeCard({
           <div className="flex items-center justify-between text-xs text-stone-500 px-1">
             <div className="flex items-center gap-1">
               <UsersIcon className="w-3.5 h-3.5 text-stone-400" />
-              <span>{recipe.servings || 4} {language === "mm" ? "ဦးစာ" : "servings"}</span>
+              <span>1 {language === "mm" ? "ဦးစာ" : "serving"}</span>
             </div>
             {recipe.calories_kcal_per_serving && (
               <span className="text-[11px] font-medium text-stone-500">

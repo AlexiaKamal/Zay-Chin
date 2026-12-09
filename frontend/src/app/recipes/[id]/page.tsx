@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { getRecipeDetail } from "@/lib/api";
+import { completeKitchenQuest } from "@/lib/gamification";
 import { RecipeDetail } from "@/types";
 import {
   CookingPotIcon,
@@ -27,18 +28,24 @@ function RecipeDetailContent() {
 
   const recipeId = params.id as string;
   const [recipe, setRecipe] = useState<RecipeDetail | null>(null);
-  const [servings, setServings] = useState<number>(4);
+  const [servings] = useState<number>(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [addedGrocery, setAddedGrocery] = useState(false);
   const [addedPlan, setAddedPlan] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
+
+  const toggleStepDone = (stepNum: number) => {
+    setCompletedSteps((prev) => ({ ...prev, [stepNum]: !prev[stepNum] }));
+  };
 
   const imgInfo = (recipeImagesData as Record<string, any>)[recipeId];
 
   // Add to Weekly Planner
   const handleAddToPlan = () => {
     if (!recipe) return;
+    completeKitchenQuest("pickedDish", 15);
     const savedRecipesRaw = localStorage.getItem("zaychin_grocery_recipes");
     let currentIds: string[] = [];
     try {
@@ -106,9 +113,6 @@ function RecipeDetailContent() {
         setError(null);
         const data = await getRecipeDetail(recipeId, servings, city);
         setRecipe(data);
-        if (data.servings && servings === 4 && data.servings !== 4) {
-          setServings(data.servings);
-        }
       } catch (err: any) {
         console.error("Error loading recipe detail:", err);
         setError(err.message || "Failed to load recipe detail.");
@@ -236,52 +240,6 @@ function RecipeDetailContent() {
         </div>
       </div>
 
-      {/* Interactive Serving Scaler */}
-      <div className="bg-[var(--color-muted)]/40 border border-[var(--color-border)] rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-xl text-white flex items-center justify-center font-bold shadow-2xs"
-            style={{ backgroundColor: "var(--color-primary)" }}
-          >
-            <UsersIcon className="w-5 h-5 text-amber-200" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-stone-900">
-              {t.details_servings_label}
-            </h3>
-            <p className="text-xs text-stone-600">
-              {language === "mm"
-                ? "စားသုံးသူ ဦးရေအလိုက် ပါဝင်ပစ္စည်းများကို အလိုအလျောက် ချိန်ညှိတွက်ချက်ပေးပါသည်။"
-                : "Recalculates all ingredient weights and estimated MMK costs."}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 shadow-xs">
-          <button
-            type="button"
-            disabled={servings <= 1}
-            onClick={() => setServings(Math.max(1, servings - 1))}
-            className="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 disabled:opacity-40"
-            aria-label="Decrease servings"
-          >
-            <MinusIcon className="w-4 h-4" />
-          </button>
-          <span className="text-base font-extrabold text-stone-900 w-12 text-center">
-            {servings} {language === "mm" ? "ဦး" : "pax"}
-          </span>
-          <button
-            type="button"
-            disabled={servings >= 50}
-            onClick={() => setServings(servings + 1)}
-            className="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 disabled:opacity-40"
-            aria-label="Increase servings"
-          >
-            <PlusIcon className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
       {/* Main Grid: Ingredients & Instructions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Ingredients Table */}
@@ -302,8 +260,7 @@ function RecipeDetailContent() {
                 <thead>
                   <tr className="border-b border-stone-200 text-stone-400 font-semibold uppercase tracking-wider text-[11px]">
                     <th className="pb-3 pr-2">{t.table_ingredient}</th>
-                    <th className="pb-3 px-2">{t.table_store_pack}</th>
-                    <th className="pb-3 pl-2 text-right">{t.table_est_price}</th>
+                    <th className="pb-3 pl-2 text-right">{t.table_store_pack}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
@@ -311,8 +268,6 @@ function RecipeDetailContent() {
                     const costItem = cost?.ingredient_breakdown.find(
                       (b) => b.ingredient_id === ing.ingredient_id
                     );
-                    const isPriced = costItem?.is_priced;
-                    const itemCost = costItem?.item_cost_mmk;
                     const isZeroUtility = costItem?.is_zero_cost_utility;
 
                     return (
@@ -334,7 +289,7 @@ function RecipeDetailContent() {
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-stone-700">
+                        <td className="py-3 pl-2 text-right text-stone-700">
                           {isZeroUtility ? (
                             <span className="text-stone-400 text-xs italic">
                               {language === "mm" ? "အိမ်သုံးရေ" : "Household utility"}
@@ -352,23 +307,6 @@ function RecipeDetailContent() {
                             </div>
                           ) : (
                             <span className="text-stone-400 text-xs">—</span>
-                          )}
-                        </td>
-                        <td className="py-3 pl-2 text-right">
-                          {isZeroUtility ? (
-                            <span className="text-stone-400 text-xs font-semibold">
-                              0 MMK
-                            </span>
-                          ) : isPriced && itemCost !== null && itemCost !== undefined ? (
-                            <div>
-                              <span className="font-bold text-emerald-800">
-                                {Math.round(itemCost).toLocaleString()} MMK
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-amber-700 bg-amber-50 px-2 py-0.5 rounded text-[11px] font-semibold">
-                              {t.price_unpriced_tag}
-                            </span>
                           )}
                         </td>
                       </tr>
@@ -397,22 +335,51 @@ function RecipeDetailContent() {
           </div>
 
           {/* Cooking Instructions */}
-          <div className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-xs space-y-5">
-            <h2 className="text-lg sm:text-xl font-extrabold text-stone-900">
-              {t.details_instructions_title}
-            </h2>
+          <div className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-8 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+              <h2 className="text-lg sm:text-xl font-extrabold text-stone-900">
+                {t.details_instructions_title}
+              </h2>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--color-muted)] text-[var(--color-primary)]">
+                {Object.values(completedSteps).filter(Boolean).length} / {recipe.instructions.length}{" "}
+                {language === "mm" ? "ဆင့် ပြီးစီး" : "steps done"}
+              </span>
+            </div>
 
-            <div className="space-y-4">
-              {recipe.instructions.map((ins) => (
-                <div key={ins.step_number} className="flex gap-4 group">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
-                    {ins.step_number}
-                  </div>
-                  <p className="text-sm sm:text-base text-stone-700 leading-relaxed pt-0.5">
-                    {language === "mm" ? ins.instruction_mm : ins.instruction_en}
-                  </p>
-                </div>
-              ))}
+            <div className="space-y-3">
+              {recipe.instructions.map((ins) => {
+                const isDone = !!completedSteps[ins.step_number];
+                return (
+                  <button
+                    key={ins.step_number}
+                    type="button"
+                    onClick={() => toggleStepDone(ins.step_number)}
+                    className={`w-full text-left flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl border transition-all ${isDone
+                        ? "bg-emerald-50/50 border-emerald-200"
+                        : "bg-stone-50/60 border-stone-200/70 hover:bg-stone-50"
+                      }`}
+                  >
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 mt-0.5 transition-colors ${isDone ? "bg-emerald-600 text-white" : "text-white"
+                        }`}
+                      style={!isDone ? { backgroundColor: "var(--color-primary)" } : undefined}
+                    >
+                      {isDone ? <CheckIcon className="w-4 h-4" /> : ins.step_number}
+                    </div>
+                    <div className="space-y-0.5 min-w-0">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block">
+                        {language === "mm" ? `အဆင့် ${ins.step_number}` : `Step ${ins.step_number}`}
+                      </span>
+                      <p
+                        className={`text-sm sm:text-base leading-relaxed ${isDone ? "line-through text-stone-400" : "text-stone-800 font-medium"
+                          }`}
+                      >
+                        {language === "mm" ? ins.instruction_mm : ins.instruction_en}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -456,10 +423,6 @@ function RecipeDetailContent() {
                 <span className="font-semibold">{nutrition?.per_serving?.sodium_mg ?? "—"} mg</span>
               </div>
             </div>
-
-            <p className="text-[11px] text-stone-400 leading-relaxed border-t border-stone-100 pt-3">
-              {t.nutrition_disclaimer}
-            </p>
           </div>
         </div>
       </div>

@@ -12,7 +12,6 @@ export function Footer() {
     { href: "/recipes", label: t.nav_recipes },
     { href: "/planner", label: t.nav_planner },
     { href: "/grocery-list", label: t.nav_grocery },
-    { href: "/markets", label: t.nav_markets },
     { href: "/about", label: t.nav_about },
   ];
 

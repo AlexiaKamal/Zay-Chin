@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/Icons";
 import recipeImagesData from "@/data/recipe_images.json";
 import { computeRecipeDifficulty } from "@/lib/recipe-difficulty";
+import { loadKitchenProgress, getLevelInfo, DEFAULT_PROGRESS, KitchenProgress } from "@/lib/gamification";
 
 export default function HomePage() {
   const { language, city, t, userProfile, bmi, bmiCategory } = useApp();
@@ -32,6 +33,16 @@ export default function HomePage() {
   const [loadingSeasonal, setLoadingSeasonal] = useState(true);
   const [loadingFeatured, setLoadingFeatured] = useState(true);
   const [loadingHealth, setLoadingHealth] = useState(true);
+  const [kitchenProgress, setKitchenProgress] = useState<KitchenProgress>(DEFAULT_PROGRESS);
+
+  useEffect(() => {
+    setKitchenProgress(loadKitchenProgress());
+    const onUpdate = () => setKitchenProgress(loadKitchenProgress());
+    window.addEventListener("zaychin_progress_updated", onUpdate);
+    return () => window.removeEventListener("zaychin_progress_updated", onUpdate);
+  }, []);
+
+  const levelInfo = getLevelInfo(kitchenProgress.xp);
 
   // Set of recipe IDs with verified, authentic photographs
   const verifiedImageIds = useMemo(() => new Set(Object.keys(recipeImagesData)), []);
@@ -156,6 +167,135 @@ export default function HomePage() {
     <div className="space-y-8 sm:space-y-10 pb-8 animate-in fade-in duration-300">
       {/* 1. Dynamic Seasonal Hero */}
       <SeasonalHero />
+
+      {/* 1b. Grandparent-Friendly Quick Start + Gamified Kitchen Quests */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Big, Easy 3-Tap Quick Actions */}
+          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Link
+              href="/recipes"
+              className="group bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-primary)] transition-all flex items-center sm:flex-col sm:items-start gap-4 sm:gap-3"
+            >
+              <div
+                className="w-12 h-12 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              >
+                <CookingPotIcon className="w-6 h-6 text-amber-200" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-stone-900">
+                  {language === "mm" ? "ဟင်းချက်နည်း ရှာမည်" : "Find a Dish"}
+                </h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  {language === "mm" ? "ရိုးရာဟင်းလျာများ ကြည့်ရှုရန်" : "Simple step-by-step recipes"}
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/planner"
+              className="group bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-primary)] transition-all flex items-center sm:flex-col sm:items-start gap-4 sm:gap-3"
+            >
+              <div
+                className="w-12 h-12 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              >
+                <CalendarIcon className="w-6 h-6 text-amber-200" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-stone-900">
+                  {language === "mm" ? "တစ်ပတ်စာ စီစဉ်မည်" : "Plan My Week"}
+                </h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  {language === "mm" ? "နေ့စဉ် ဟင်းလျာဇယား ဆွဲရန်" : "Easy 7-day meal schedule"}
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/grocery-list"
+              className="group bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-primary)] transition-all flex items-center sm:flex-col sm:items-start gap-4 sm:gap-3"
+            >
+              <div
+                className="w-12 h-12 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              >
+                <ShoppingBagIcon className="w-6 h-6 text-amber-200" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-stone-900">
+                  {language === "mm" ? "ဈေးဝယ်စာရင်း" : "Grocery List"}
+                </h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  {language === "mm" ? "ဝယ်ရမည့်ပစ္စည်း ခြစ်မှတ်ရန်" : "Check off items as you shop"}
+                </p>
+              </div>
+            </Link>
+          </div>
+
+          {/* Compact Daily Kitchen Level & Quests */}
+          <div className="bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)] block">
+                  {language === "mm" ? `အဆင့် ${levelInfo.level}` : `Level ${levelInfo.level}`}
+                </span>
+                <h3 className="text-base font-extrabold text-stone-900">
+                  {language === "mm" ? levelInfo.titleMm : levelInfo.titleEn}
+                </h3>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-[var(--color-muted)] text-[var(--color-primary)] text-xs font-black">
+                {kitchenProgress.xp} XP
+              </span>
+            </div>
+
+            <div className="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${levelInfo.progressPct}%`, backgroundColor: "var(--color-primary)" }}
+              />
+            </div>
+
+            <div className="space-y-1.5 pt-1 text-xs">
+              {[
+                {
+                  done: kitchenProgress.quests.pickedDish,
+                  href: "/recipes",
+                  label: language === "mm" ? "ဟင်းလျာ ၁ မျိုး ကြည့်ရှုပါ (+15 XP)" : "Pick a dish (+15 XP)",
+                },
+                {
+                  done: kitchenProgress.quests.plannedWeek,
+                  href: "/planner",
+                  label: language === "mm" ? "တစ်ပတ်စာ စီစဉ်ပါ (+25 XP)" : "Plan your week (+25 XP)",
+                },
+                {
+                  done: kitchenProgress.quests.finishedShopping,
+                  href: "/grocery-list",
+                  label: language === "mm" ? "ဈေးဝယ်စာရင်း အပြီးခြစ်ပါ (+50 XP)" : "Finish grocery list (+50 XP)",
+                },
+              ].map((q) => (
+                <Link
+                  key={q.label}
+                  href={q.href}
+                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl transition-colors ${q.done
+                    ? "bg-emerald-50 text-emerald-800 font-bold"
+                    : "bg-stone-50 hover:bg-[var(--color-muted)]/50 text-stone-700 font-semibold"
+                    }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${q.done ? "bg-emerald-600 text-white" : "border border-stone-300 bg-white"
+                      }`}
+                  >
+                    {q.done && <CheckIcon className="w-2.5 h-2.5" />}
+                  </span>
+                  <span className={q.done ? "line-through" : ""}>{q.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 2. Seasonal Food Recommendations */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
@@ -320,16 +460,6 @@ export default function HomePage() {
                   desc_mm: "အိမ်ရှိပစ္စည်းများ စစ်ထုတ်ကာ အထုပ်လိုက် ကျသင့်ငွေနှင့် မီးဖိုချောင်အရန် ချွေတာမှု ရယူပါ။",
                   tag: "Pantry-adjusted",
                   icon: <ShoppingBagIcon className="w-3.5 h-3.5 shrink-0" />,
-                },
-                {
-                  num: "5",
-                  href: "/markets",
-                  title_en: "Find Nearby Markets",
-                  title_mm: "အနီးဆုံးဈေးများ ရှာပါ",
-                  desc_en: "Calculate live routes, distance, and transit times to local wet markets.",
-                  desc_mm: "သင့်တည်နေရာမှ ဈေးကွက်သို့ အနီးဆုံးလမ်းကြောင်းနှင့် ကားမောင်းချိန် ကြည့်ရှုပါ။",
-                  tag: "Interactive Routing",
-                  icon: <MapPinIcon className="w-3.5 h-3.5 shrink-0" />,
                 },
               ].map((step, idx) => (
                 <Link

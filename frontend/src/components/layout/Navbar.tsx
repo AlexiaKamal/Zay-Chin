@@ -35,7 +35,6 @@ export function Navbar() {
     { href: "/recipes", label: t.nav_recipes, icon: CookingPotIcon },
     { href: "/planner", label: t.nav_planner, icon: CalendarIcon },
     { href: "/grocery-list", label: t.nav_grocery, icon: ShoppingBagIcon },
-    { href: "/markets", label: t.nav_markets, icon: StoreIcon },
     { href: "/about", label: t.nav_about, icon: SparklesIcon },
   ];
 
@@ -62,11 +61,10 @@ export function Navbar() {
 
               <Link
                 href="/"
-                className={`relative px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors shrink-0 ${
-                  isHomeActive
-                    ? "text-[var(--color-primary)]"
-                    : "text-stone-600 hover:text-[var(--color-primary)]"
-                }`}
+                className={`relative px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors shrink-0 ${isHomeActive
+                  ? "text-[var(--color-primary)]"
+                  : "text-stone-600 hover:text-[var(--color-primary)]"
+                  }`}
               >
                 <span>{t.nav_home}</span>
                 {isHomeActive && (
@@ -184,8 +182,8 @@ export function Navbar() {
                       href={link.href}
                       onClick={() => setSidebarOpen(false)}
                       className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-bold transition-all ${isActive
-                          ? "bg-[var(--color-muted)] text-[var(--color-primary)] shadow-2xs"
-                          : "text-stone-700 hover:bg-[var(--color-muted)]/40 hover:text-[var(--color-primary)]"
+                        ? "bg-[var(--color-muted)] text-[var(--color-primary)] shadow-2xs"
+                        : "text-stone-700 hover:bg-[var(--color-muted)]/40 hover:text-[var(--color-primary)]"
                         }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
@@ -206,8 +204,8 @@ export function Navbar() {
                     type="button"
                     onClick={() => setCity("Yangon")}
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${city === "Yangon"
-                        ? "text-white border-transparent shadow-sm"
-                        : "bg-stone-50 border-[var(--color-border)] text-stone-700 hover:bg-stone-100"
+                      ? "text-white border-transparent shadow-sm"
+                      : "bg-stone-50 border-[var(--color-border)] text-stone-700 hover:bg-stone-100"
                       }`}
                     style={city === "Yangon" ? { backgroundColor: "var(--color-primary)" } : {}}
                   >
@@ -217,8 +215,8 @@ export function Navbar() {
                     type="button"
                     onClick={() => setCity("Mandalay")}
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${city === "Mandalay"
-                        ? "text-white border-transparent shadow-sm"
-                        : "bg-stone-50 border-[var(--color-border)] text-stone-700 hover:bg-stone-100"
+                      ? "text-white border-transparent shadow-sm"
+                      : "bg-stone-50 border-[var(--color-border)] text-stone-700 hover:bg-stone-100"
                       }`}
                     style={city === "Mandalay" ? { backgroundColor: "var(--color-primary)" } : {}}
                   >
@@ -259,6 +257,74 @@ export function Navbar() {
           </aside>
         </div>
       )}
+
+      {/* Grandparent-Friendly Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[var(--color-border)] shadow-lg"
+      >
+        <div className="grid grid-cols-4 h-16">
+          <Link
+            href="/"
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold transition-colors ${pathname === "/" ? "text-[var(--color-primary)]" : "text-stone-500"
+              }`}
+          >
+            {pathname === "/" && (
+              <span
+                className="absolute top-0 left-3 right-3 h-0.5 rounded-b-full"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              />
+            )}
+            <SparklesIcon className="w-5 h-5" />
+            <span>{t.nav_home}</span>
+          </Link>
+
+          <Link
+            href="/recipes"
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold transition-colors ${pathname.startsWith("/recipes") ? "text-[var(--color-primary)]" : "text-stone-500"
+              }`}
+          >
+            {pathname.startsWith("/recipes") && (
+              <span
+                className="absolute top-0 left-3 right-3 h-0.5 rounded-b-full"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              />
+            )}
+            <CookingPotIcon className="w-5 h-5" />
+            <span>{language === "mm" ? "ဟင်းလျာ" : "Recipes"}</span>
+          </Link>
+
+          <Link
+            href="/planner"
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold transition-colors ${pathname.startsWith("/planner") ? "text-[var(--color-primary)]" : "text-stone-500"
+              }`}
+          >
+            {pathname.startsWith("/planner") && (
+              <span
+                className="absolute top-0 left-3 right-3 h-0.5 rounded-b-full"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              />
+            )}
+            <CalendarIcon className="w-5 h-5" />
+            <span>{language === "mm" ? "အစီအစဉ်" : "Plan"}</span>
+          </Link>
+
+          <Link
+            href="/grocery-list"
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold transition-colors ${pathname.startsWith("/grocery-list") ? "text-[var(--color-primary)]" : "text-stone-500"
+              }`}
+          >
+            {pathname.startsWith("/grocery-list") && (
+              <span
+                className="absolute top-0 left-3 right-3 h-0.5 rounded-b-full"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              />
+            )}
+            <ShoppingBagIcon className="w-5 h-5" />
+            <span>{language === "mm" ? "ဈေးစာရင်း" : "Grocery"}</span>
+          </Link>
+        </div>
+      </nav>
     </>
   );
 }

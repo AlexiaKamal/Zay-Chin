@@ -34,7 +34,7 @@ export default function RootLayout({
             <React.Suspense fallback={<div className="h-16 bg-white border-b border-stone-200" />}>
               <Navbar />
             </React.Suspense>
-            <main className="flex-grow">
+            <main className="flex-grow pb-20 md:pb-0">
               {children}
             </main>
             <Footer />

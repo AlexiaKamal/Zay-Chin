@@ -14,6 +14,7 @@ import {
   CheckCircleIcon
 } from "@/components/ui/Icons";
 import { generateMealPlan, getMealReplacementOptions } from "@/lib/api";
+import { completeKitchenQuest } from "@/lib/gamification";
 import { MealPlanGenerateResponse, MealSlotRecommendation, ReplacementOption } from "@/types";
 
 const DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -55,6 +56,7 @@ function PlannerContent() {
       });
       setPlan(res);
       if (res && res.schedule && res.schedule.length > 0) {
+        completeKitchenQuest("plannedWeek", 25);
         localStorage.setItem("zaychin_weekly_plan", JSON.stringify(res));
         const uniqueIds = Array.from(new Set(res.schedule.map((s) => s.recipe_id)));
         localStorage.setItem("zaychin_grocery_recipes", JSON.stringify(uniqueIds));
@@ -207,16 +209,6 @@ function PlannerContent() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => fetchPlan()}
-            disabled={loading}
-            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shadow-xs transition-all active:scale-95 flex items-center gap-1.5"
-            style={{ backgroundColor: "var(--color-primary)" }}
-          >
-            <span>{language === "mm" ? "ဇယား အသစ်ပြန်ထုတ်မည်" : "Regenerate Plan"}</span>
-          </button>
-
           {plan && (
             <button
               type="button"
@@ -524,13 +516,6 @@ function PlannerContent() {
         <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 text-xs text-emerald-300 font-semibold mb-1">
-                <span>{plan.city} Market Rates</span>
-                <span>•</span>
-                <span>{plan.household_size} Persons</span>
-                <span>•</span>
-                <span>7 Days ({plan.schedule.length} Meals)</span>
-              </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
                 {language === "mm" ? "ခန့်မှန်း အပတ်စဉ် စုစုပေါင်း ကုန်ကျစရိတ်" : "Estimated Weekly Budget Total"}
               </h2>
@@ -561,31 +546,7 @@ function PlannerContent() {
                 </span>
               </div>
             </div>
-
-            {/* CTA: Export to Grocery List */}
-            <div className="flex flex-col justify-center">
-              <button
-                type="button"
-                onClick={handleExportToGroceryList}
-                className="px-6 py-3.5 bg-amber-400 hover:bg-amber-300 text-stone-900 font-extrabold text-sm rounded-xl shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2"
-              >
-                <CookingPotIcon className="w-5 h-5 text-emerald-900" />
-                <span>
-                  {language === "mm" ? "ဈေးဝယ်စာရင်း အဆင်သင့်ရယူမည်" : "Generate Grocery List"}
-                </span>
-              </button>
-            </div>
           </div>
-
-          {/* Budget feedback banner */}
-          {plan.target_budget_mmk && (
-            <div className={`p-3 rounded-xl text-xs font-medium border ${plan.is_budget_exceeded
-              ? "bg-red-500/20 border-red-400/40 text-red-200"
-              : "bg-emerald-500/20 border-emerald-400/40 text-emerald-200"
-              }`}>
-              {language === "mm" ? plan.budget_status_message_mm : plan.budget_status_message_en}
-            </div>
-          )}
         </div>
       )}
 
@@ -700,6 +661,20 @@ function PlannerContent() {
               </div>
             );
           })}
+
+          {/* Bottom CTA: Export to Grocery List */}
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={handleExportToGroceryList}
+              className="w-full sm:w-auto px-6 py-3.5 bg-amber-400 hover:bg-amber-300 text-stone-900 font-extrabold text-sm rounded-xl shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2"
+            >
+              <CookingPotIcon className="w-5 h-5 text-emerald-900" />
+              <span>
+                {language === "mm" ? "ဈေးဝယ်စာရင်း အဆင်သင့်ရယူမည်" : "Generate Grocery List"}
+              </span>
+            </button>
+          </div>
         </div>
       ) : null}
 
