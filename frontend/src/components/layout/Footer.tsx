@@ -27,7 +27,10 @@ export function Footer() {
             >
               <CookingPotIcon className="w-4 h-4 text-amber-200" />
             </div>
-            <span className="font-bold text-base text-white">
+            <span
+              className="font-bold text-base text-white"
+              style={language === "mm" ? { fontFamily: '"OneTypeChiangMai", sans-serif' } : undefined}
+            >
               {language === "mm" ? "ဈေးခြင်း" : "Zay Chin"}
             </span>
           </div>

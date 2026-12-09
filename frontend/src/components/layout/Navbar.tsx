@@ -54,7 +54,10 @@ export function Navbar() {
                 >
                   <CookingPotIcon className="w-5 h-5 sm:w-6 sm:h-6 text-amber-200" />
                 </div>
-                <span className="font-extrabold text-base sm:text-xl tracking-tight text-stone-900 group-hover:text-[var(--color-primary)] transition-colors hidden xs:inline sm:inline">
+                <span
+                  className="font-extrabold text-base sm:text-xl tracking-tight text-stone-900 group-hover:text-[var(--color-primary)] transition-colors hidden xs:inline sm:inline"
+                  style={language === "mm" ? { fontFamily: '"OneTypeChiangMai", sans-serif' } : undefined}
+                >
                   {language === "mm" ? "ဈေးခြင်း" : "Zay Chin"}
                 </span>
               </Link>
