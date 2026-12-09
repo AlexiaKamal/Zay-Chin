@@ -10,10 +10,10 @@
 }
 
 @font-face {
-  font-family: "Aka02Regular";
-  src: url("/fonts/Aka02-Regular.ttf") format("truetype");
-  font-weight: normal;
+  font-family: "Aka02-Regular";
+  font-weight: 400;
   font-style: normal;
+  src: local("A ka 02"), url("https://cdn.jsdelivr.net/gh/saturngod/myanmar-unicode-fonts@master/docs/Aka/Aka02-Regular.ttf") format("truetype");
   font-display: swap;
 }
 
@@ -26,10 +26,18 @@
 }
 
 @font-face {
-  font-family: "Aka02Regular";
-  src: url("/fonts/Aka02-Regular.ttf") format("truetype");
-  font-weight: normal;
+  font-family: "OneTypeChiangMai";
+  font-weight: 400;
   font-style: normal;
+  src: local("OT Free01_ChiangMai"), url("https://cdn.jsdelivr.net/gh/saturngod/myanmar-unicode-fonts@master/docs/OneType/OneTypeChiangMai.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aka02-Regular";
+  font-weight: 400;
+  font-style: normal;
+  src: local("A ka 02"), url("https://cdn.jsdelivr.net/gh/saturngod/myanmar-unicode-fonts@master/docs/Aka/Aka02-Regular.ttf") format("truetype");
   font-display: swap;
 }
 
@@ -38,6 +46,14 @@
   src: url("/fonts/MyanmarAngoun.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "OneTypeChiangMai";
+  font-weight: 400;
+  font-style: normal;
+  src: local("OT Free01_ChiangMai"), url("https://cdn.jsdelivr.net/gh/saturngod/myanmar-unicode-fonts@master/docs/OneType/OneTypeChiangMai.ttf") format("truetype");
   font-display: swap;
 }
 
@@ -140,7 +156,7 @@ h6 a {
 }
 
 .seasonal-hero-greeting {
-  font-family: "Aka02Regular", "Playfair Display", Georgia, "Times New Roman", "Padauk", "Pyidaungsu", serif !important;
+  font-family: "Aka02-Regular", "Playfair Display", Georgia, "Times New Roman", "Padauk", "Pyidaungsu", serif !important;
 }
 
 /* Custom display font applied solely to the seasonal hero greeting headline */
