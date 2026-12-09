@@ -1,6 +1,30 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700&family=Padauk:wght@400;700&display=swap');
 @import "tailwindcss";
 
+@font-face {
+  font-family: "MasterpieceYayChanZin";
+  src: url("/fonts/MasterpieceYayChanZin.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aka02Regular";
+  src: url("/fonts/Aka02-Regular.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MyanmarAngoun";
+  src: url("/fonts/MyanmarAngoun.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Permanent Warm Neutral Foundation */
   --color-background: #FFF9F0;
@@ -28,8 +52,8 @@
   --color-accent: var(--color-accent);
   --color-muted: var(--color-muted);
   --color-border: var(--color-border);
-  --font-serif: "Playfair Display", Georgia, "Times New Roman", "Padauk", "Pyidaungsu", serif;
-  --font-sans: Arial, "Helvetica Neue", Helvetica, "Padauk", "Pyidaungsu", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", "MyanmarAngoun", "Padauk", "Pyidaungsu", serif;
+  --font-sans: Arial, "Helvetica Neue", Helvetica, "MyanmarAngoun", "Padauk", "Pyidaungsu", sans-serif;
 }
 
 html {
@@ -75,8 +99,12 @@ h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
 .heading-serif, .heading-serif *,
 [class*="font-serif"],
 h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {
-  font-family: "Playfair Display", Georgia, "Times New Roman", "Padauk", "Pyidaungsu", serif !important;
+  font-family: "Playfair Display", Georgia, "Times New Roman", "MyanmarAngoun", "Padauk", "Pyidaungsu", serif !important;
   letter-spacing: -0.01em;
+}
+
+.seasonal-hero-greeting {
+  font-family: "Aka02Regular", "Playfair Display", Georgia, "Times New Roman", "Padauk", "Pyidaungsu", serif !important;
 }
 
 /* Custom display font applied solely to the seasonal hero greeting headline */
@@ -87,7 +115,7 @@ h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {
 }
 
 html, body, p, a, button, input, select, textarea, label, li, td, th {
-  font-family: Arial, "Helvetica Neue", Helvetica, "Padauk", "Pyidaungsu", sans-serif;
+  font-family: Arial, "Helvetica Neue", Helvetica, "MyanmarAngoun", "Padauk", "Pyidaungsu", sans-serif;
 }
 
 body {

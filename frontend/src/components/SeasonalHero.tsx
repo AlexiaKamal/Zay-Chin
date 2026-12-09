@@ -64,7 +64,10 @@ export function SeasonalHero() {
             </div>
 
             {/* Cultural Description & Context */}
-            <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-2xl">
+            <p
+              className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-2xl"
+              style={{ fontFamily: '"MasterpieceYayChanZin", Arial, "Padauk", sans-serif' }}
+            >
               {description}
             </p>
 
