@@ -115,10 +115,6 @@ function RecipeExplorerContent() {
             {language === "mm" ? "ဟင်းချက်နည်းများ ရှာဖွေရန်" : "Recipe Explorer"}
           </h1>
         </div>
-
-        <span className="text-xs font-bold text-stone-600 bg-stone-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">
-          {language === "mm" ? `စုစုပေါင်း ${filteredRecipes.length} မျိုး` : `${filteredRecipes.length} recipes`}
-        </span>
       </div>
 
       {/* Simplified Controls: Search & Difficulty & Category */}

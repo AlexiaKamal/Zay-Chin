@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { ThemePreview } from "@/components/ThemePreview";
 import { Footer } from "@/components/layout/Footer";
+import { ScrollRevealProvider } from "@/components/ScrollRevealProvider";
 
 export const metadata: Metadata = {
   title: "Zay Chin (ဈေးခြင်း) — Living Seasons: Intelligent Myanmar Meal Planning & Seasonal Calendar",
@@ -19,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="my">
+    <html lang="my" data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -35,6 +36,9 @@ export default function RootLayout({
               <Navbar />
             </React.Suspense>
             <main className="flex-grow pb-20 md:pb-0">
+              <React.Suspense fallback={null}>
+                <ScrollRevealProvider />
+              </React.Suspense>
               {children}
             </main>
             <Footer />

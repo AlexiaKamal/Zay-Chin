@@ -177,9 +177,11 @@ function RecipeDetailContent() {
           <h1 className="text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
             {primaryName}
           </h1>
-          <p className="text-sm sm:text-base text-stone-500 font-medium">
-            {secondaryName}
-          </p>
+          {language === "en" && (
+            <p className="text-sm sm:text-base text-stone-500 font-medium">
+              {secondaryName}
+            </p>
+          )}
         </div>
 
         {description && (
@@ -194,11 +196,11 @@ function RecipeDetailContent() {
             <span className="text-stone-400 font-medium">{t.store_checkout_pack_cost}</span>
             <div className="text-base sm:text-lg font-black text-stone-900">
               {cost?.full_retail_pack_cost_mmk ? Math.round(cost.full_retail_pack_cost_mmk).toLocaleString() : "—"}{" "}
-              <span className="text-xs font-normal">MMK</span>
+              <span className="text-xs font-normal">{language === "mm" ? "ကျပ်" : "MMK"}</span>
             </div>
             <span className="block text-[10px] text-emerald-700 font-medium">
               {cost?.pantry_adjusted_cost_mmk && cost.pantry_adjusted_cost_mmk < (cost.full_retail_pack_cost_mmk || 0)
-                ? `${Math.round(cost.pantry_adjusted_cost_mmk).toLocaleString()} MMK ${language === "mm" ? "အိမ်တွင်းအရန်နုတ်ပြီး" : "with pantry"}`
+                ? `${Math.round(cost.pantry_adjusted_cost_mmk).toLocaleString()} ${language === "mm" ? "ကျပ် အိမ်တွင်းအရန်နုတ်ပြီး" : "MMK with pantry"}`
                 : language === "mm" ? "လက်လီအထုပ်အပြည့်ဈေး" : "Full store retail packs"}
             </span>
           </div>
@@ -263,11 +265,15 @@ function RecipeDetailContent() {
                                 </span>
                               )}
                             </div>
-                            <span className="block text-[11px] text-stone-400 font-normal">
-                              {language === "mm" ? ing.name_en : ing.name_mm}
-                              {ing.preparation_note_mm &&
-                                ` (${language === "mm" ? ing.preparation_note_mm : ing.preparation_note_en})`}
-                            </span>
+                            {(language === "en" || ing.preparation_note_mm) && (
+                              <span className="block text-[11px] text-stone-400 font-normal">
+                                {language === "en" ? ing.name_mm : ""}
+                                {ing.preparation_note_mm &&
+                                  (language === "mm"
+                                    ? ing.preparation_note_mm
+                                    : ` (${ing.preparation_note_en})`)}
+                              </span>
+                            )}
                           </div>
                         </td>
                         <td className="py-3 pl-2 text-right text-stone-700">
@@ -329,29 +335,29 @@ function RecipeDetailContent() {
 
             <div className="divide-y divide-stone-100 text-xs sm:text-sm">
               <div className="py-2.5 flex justify-between font-bold text-stone-900">
-                <span>Calories</span>
+                <span>{language === "mm" ? "ကယ်လိုရီ" : "Calories"}</span>
                 <span className="text-emerald-800 font-extrabold">
                   {nutrition?.per_serving?.calories_kcal ? `${Math.round(nutrition.per_serving.calories_kcal)} kcal` : "—"}
                 </span>
               </div>
               <div className="py-2.5 flex justify-between text-stone-700">
-                <span>Protein</span>
+                <span>{language === "mm" ? "ပရိုတင်း" : "Protein"}</span>
                 <span className="font-semibold">{nutrition?.per_serving?.protein_g ?? "—"} g</span>
               </div>
               <div className="py-2.5 flex justify-between text-stone-700">
-                <span>Total Fat</span>
+                <span>{language === "mm" ? "စုစုပေါင်း အဆီ" : "Total Fat"}</span>
                 <span className="font-semibold">{nutrition?.per_serving?.fat_g ?? "—"} g</span>
               </div>
               <div className="py-2.5 flex justify-between text-stone-700">
-                <span>Carbohydrates</span>
+                <span>{language === "mm" ? "ကာဗိုဟိုက်ဒရိတ်" : "Carbohydrates"}</span>
                 <span className="font-semibold">{nutrition?.per_serving?.carbohydrates_g ?? "—"} g</span>
               </div>
               <div className="py-2.5 flex justify-between text-stone-700">
-                <span>Dietary Fiber</span>
+                <span>{language === "mm" ? "အမျှင်ဓာတ်" : "Dietary Fiber"}</span>
                 <span className="font-semibold">{nutrition?.per_serving?.fiber_g ?? "—"} g</span>
               </div>
               <div className="py-2.5 flex justify-between text-stone-700">
-                <span>Sodium</span>
+                <span>{language === "mm" ? "ဆိုဒီယမ်" : "Sodium"}</span>
                 <span className="font-semibold">{nutrition?.per_serving?.sodium_mg ?? "—"} mg</span>
               </div>
             </div>

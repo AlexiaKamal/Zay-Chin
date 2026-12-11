@@ -75,15 +75,6 @@ function CookModeContent() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 animate-in fade-in duration-300">
-      <div>
-        <Link
-          href={`/recipes/${recipe.id}`}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:underline"
-        >
-          {language === "mm" ? "← ဟင်းချက်နည်း အသေးစိတ်သို့ ပြန်သွားမည်" : "← Back to Recipe Details"}
-        </Link>
-      </div>
-
       {/* Dish Header with Relevant Picture */}
       <div className="bg-white rounded-3xl border border-[var(--color-border)] p-5 sm:p-7 shadow-md space-y-4">
         {imgInfo && (
@@ -106,7 +97,9 @@ function CookModeContent() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">
               {primaryName}
             </h1>
-            <p className="text-xs sm:text-sm text-stone-500 font-medium">{secondaryName}</p>
+            {language === "en" && (
+              <p className="text-xs sm:text-sm text-stone-500 font-medium">{secondaryName}</p>
+            )}
           </div>
 
           <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-[var(--color-muted)] text-[var(--color-primary)]">

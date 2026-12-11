@@ -117,9 +117,11 @@ export function RecipeCard({
                 {primaryName}
               </h3>
             </Link>
-            <p className="text-xs text-stone-500 font-medium line-clamp-1 mt-0.5">
-              {secondaryName}
-            </p>
+            {language === "en" && (
+              <p className="text-xs text-stone-500 font-medium line-clamp-1 mt-0.5">
+                {secondaryName}
+              </p>
+            )}
           </div>
         </div>
 

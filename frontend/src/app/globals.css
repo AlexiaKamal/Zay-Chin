@@ -330,6 +330,14 @@ a {
     box-shadow: var(--shadow-theme-lg);
     border-color: var(--color-accent);
   }
+
+  /* Global transparent liquid-glass background for white cards, bars, and containers */
+  .bg-white,
+  .bg-white\/95 {
+    background-color: rgba(255, 255, 255, 0.58) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
 }
 
 /* Respect prefers-reduced-motion */
@@ -343,4 +351,19 @@ a {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Scroll-triggered reveal animation */
+.scroll-reveal-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal-item.scroll-revealed {
+  opacity: 1;
+  transform: translateY(0);
 }

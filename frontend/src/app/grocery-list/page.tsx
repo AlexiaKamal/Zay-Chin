@@ -767,14 +767,14 @@ function GroceryListContent() {
                   </div>
 
                   <div className="divide-y divide-stone-100">
-                    {group.items.map((item) => {
+                    {group.items.map((item, idx) => {
                       const isSittingAtHome = !!atHomeItems[item.ingredient_id];
                       const itemName = language === "mm" ? item.name_mm : item.name_en;
                       const { buyUnit, neededWeight } = formatGroceryItemUnits(item, unitSystem, language);
 
                       return (
                         <div
-                          key={item.ingredient_id}
+                          key={`${group.category_id}-${item.ingredient_id}-${idx}`}
                           className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${isSittingAtHome ? "bg-amber-50/30" : "hover:bg-stone-50/50"
                             }`}
                         >
@@ -972,14 +972,14 @@ function GroceryListContent() {
 
                     {/* Items List */}
                     <div className="divide-y divide-stone-100">
-                      {groupBuyableItems.map((item) => {
+                      {groupBuyableItems.map((item, idx) => {
                         const isChecked = !!checkedItems[item.ingredient_id];
                         const itemName = language === "mm" ? item.name_mm : item.name_en;
                         const { buyUnit, neededWeight } = formatGroceryItemUnits(item, unitSystem, language);
 
                         return (
                           <div
-                            key={item.ingredient_id}
+                            key={`${group.category_id}-${item.ingredient_id}-${idx}`}
                             className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${isChecked ? "bg-stone-50/70" : "hover:bg-[var(--color-muted)]/15"
                               }`}
                           >
@@ -1049,7 +1049,8 @@ function GroceryListContent() {
           onClick={() => setShowCelebration(false)}
         >
           <div
-            className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-5 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-200"
+            className="rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-5 shadow-2xl border border-[var(--color-border)] animate-in zoom-in-95 duration-200"
+            style={{ backgroundColor: "#FFFFFF" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-16 h-16 rounded-full bg-[var(--color-muted)] text-[var(--color-primary)] mx-auto flex items-center justify-center animate-bounce shadow-md">
@@ -1086,16 +1087,16 @@ function GroceryListContent() {
               <button
                 type="button"
                 onClick={() => setShowCelebration(false)}
-                className="w-full py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs shrink-0"
               >
                 {language === "mm" ? "ပိတ်မည်" : "Close"}
               </button>
               <Link
                 href="/planner?view=week#weekly-schedule"
-                className="w-full py-3 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md hover:opacity-95"
+                className="w-full sm:flex-1 px-4 py-3 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md hover:opacity-95 whitespace-nowrap"
                 style={{ backgroundColor: "var(--color-primary)" }}
               >
-                <CookingPotIcon className="w-4 h-4" />
+                <CookingPotIcon className="w-4 h-4 shrink-0" />
                 <span>{language === "mm" ? "အပတ်စဉ် ဟင်းချက်နည်းများ ကြည့်မည်" : "Show Recipes of the Week"}</span>
               </Link>
             </div>
