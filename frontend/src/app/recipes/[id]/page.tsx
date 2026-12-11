@@ -314,55 +314,6 @@ function RecipeDetailContent() {
               </div>
             )}
           </div>
-
-          {/* Cooking Instructions */}
-          <div className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-8 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
-              <h2 className="text-lg sm:text-xl font-extrabold text-stone-900">
-                {t.details_instructions_title}
-              </h2>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--color-muted)] text-[var(--color-primary)]">
-                {Object.values(completedSteps).filter(Boolean).length} / {recipe.instructions.length}{" "}
-                {language === "mm" ? "ဆင့် ပြီးစီး" : "steps done"}
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              {recipe.instructions.map((ins) => {
-                const isDone = !!completedSteps[ins.step_number];
-                return (
-                  <button
-                    key={ins.step_number}
-                    type="button"
-                    onClick={() => toggleStepDone(ins.step_number)}
-                    className={`w-full text-left flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl border transition-all ${isDone
-                        ? "bg-emerald-50/50 border-emerald-200"
-                        : "bg-stone-50/60 border-stone-200/70 hover:bg-stone-50"
-                      }`}
-                  >
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 mt-0.5 transition-colors ${isDone ? "bg-emerald-600 text-white" : "text-white"
-                        }`}
-                      style={!isDone ? { backgroundColor: "var(--color-primary)" } : undefined}
-                    >
-                      {isDone ? <CheckIcon className="w-4 h-4" /> : ins.step_number}
-                    </div>
-                    <div className="space-y-0.5 min-w-0">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block">
-                        {language === "mm" ? `အဆင့် ${ins.step_number}` : `Step ${ins.step_number}`}
-                      </span>
-                      <p
-                        className={`text-sm sm:text-base leading-relaxed ${isDone ? "line-through text-stone-400" : "text-stone-800 font-medium"
-                          }`}
-                      >
-                        {language === "mm" ? ins.instruction_mm : ins.instruction_en}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </div>
 
         {/* Right Column: Nutrition Facts & Citation */}
@@ -441,6 +392,14 @@ function RecipeDetailContent() {
             <ShoppingBagIcon className="w-4 h-4 text-amber-200" />
             <span>{language === "mm" ? "ဈေးဝယ်စာရင်း ထုတ်မည်" : "Generate Grocery List"}</span>
           </button>
+
+          <Link
+            href={`/recipes/${recipe.id}/cook`}
+            className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-[var(--color-primary)] bg-[var(--color-muted)]/60 hover:bg-[var(--color-muted)] text-[var(--color-primary)] shadow-xs transition-all flex items-center justify-center gap-1.5 active:scale-95"
+          >
+            <CookingPotIcon className="w-4 h-4" />
+            <span>{language === "mm" ? "ချက်ပြုတ်ကြမယ်" : "Let's Cook"}</span>
+          </Link>
         </div>
       </div>
     </div>

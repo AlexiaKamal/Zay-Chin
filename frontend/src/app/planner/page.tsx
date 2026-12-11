@@ -315,19 +315,6 @@ function PlannerContent() {
             {language === "mm" ? "အပတ်စဉ် အစားအစာ စီစဉ်ရေး" : "Weekly Meal Planner"}
           </h1>
         </div>
-
-        <div className="flex items-center gap-2">
-          {plan && (
-            <button
-              type="button"
-              onClick={handleExportToGroceryList}
-              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-stone-200 bg-white hover:bg-stone-50 text-stone-800 shadow-2xs transition-all flex items-center gap-1.5"
-            >
-              <CookingPotIcon className="w-4 h-4 text-[var(--color-primary)]" />
-              <span>{language === "mm" ? "ဈေးဝယ်စာရင်း ကြည့်မည်" : "View Grocery List"}</span>
-            </button>
-          )}
-        </div>
       </div>
 
       {/* Controls Form Drawer */}

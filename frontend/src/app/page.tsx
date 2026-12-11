@@ -171,65 +171,65 @@ export default function HomePage() {
       {/* 1b. Grandparent-Friendly Quick Start */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Link
-              href="/recipes"
-              className="group bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-primary)] transition-all flex items-center sm:flex-col sm:items-start gap-4 sm:gap-3"
+          <Link
+            href="/recipes"
+            className="group bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-primary)] transition-all flex items-center sm:flex-col sm:items-start gap-4 sm:gap-3"
+          >
+            <div
+              className="w-12 h-12 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform"
+              style={{ backgroundColor: "var(--color-primary)" }}
             >
-              <div
-                className="w-12 h-12 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform"
-                style={{ backgroundColor: "var(--color-primary)" }}
-              >
-                <CookingPotIcon className="w-6 h-6 text-amber-200" />
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-stone-900">
-                  {language === "mm" ? "ဟင်းချက်နည်း ရှာမည်" : "Find a Dish"}
-                </h3>
-                <p className="text-xs text-stone-500 mt-0.5">
-                  {language === "mm" ? "ရိုးရာဟင်းလျာများ ကြည့်ရှုရန်" : "Simple step-by-step recipes"}
-                </p>
-              </div>
-            </Link>
+              <CookingPotIcon className="w-6 h-6 text-amber-200" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-stone-900">
+                {language === "mm" ? "ဟင်းချက်နည်း ရှာမည်" : "Find a Dish"}
+              </h3>
+              <p className="text-xs text-stone-500 mt-0.5">
+                {language === "mm" ? "ရိုးရာဟင်းလျာများ ကြည့်ရှုရန်" : "Simple step-by-step recipes"}
+              </p>
+            </div>
+          </Link>
 
-            <Link
-              href="/planner"
-              className="group bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-primary)] transition-all flex items-center sm:flex-col sm:items-start gap-4 sm:gap-3"
+          <Link
+            href="/planner"
+            className="group bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-primary)] transition-all flex items-center sm:flex-col sm:items-start gap-4 sm:gap-3"
+          >
+            <div
+              className="w-12 h-12 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform"
+              style={{ backgroundColor: "var(--color-primary)" }}
             >
-              <div
-                className="w-12 h-12 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform"
-                style={{ backgroundColor: "var(--color-primary)" }}
-              >
-                <CalendarIcon className="w-6 h-6 text-amber-200" />
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-stone-900">
-                  {language === "mm" ? "တစ်ပတ်စာ စီစဉ်မည်" : "Plan My Week"}
-                </h3>
-                <p className="text-xs text-stone-500 mt-0.5">
-                  {language === "mm" ? "နေ့စဉ် ဟင်းလျာဇယား ဆွဲရန်" : "Easy 7-day meal schedule"}
-                </p>
-              </div>
-            </Link>
+              <CalendarIcon className="w-6 h-6 text-amber-200" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-stone-900">
+                {language === "mm" ? "တစ်ပတ်စာ စီစဉ်မည်" : "Plan My Week"}
+              </h3>
+              <p className="text-xs text-stone-500 mt-0.5">
+                {language === "mm" ? "နေ့စဉ် ဟင်းလျာဇယား ဆွဲရန်" : "Easy 7-day meal schedule"}
+              </p>
+            </div>
+          </Link>
 
-            <Link
-              href="/grocery-list"
-              className="group bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-primary)] transition-all flex items-center sm:flex-col sm:items-start gap-4 sm:gap-3"
+          <Link
+            href="/grocery-list"
+            className="group bg-white rounded-3xl p-5 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--color-primary)] transition-all flex items-center sm:flex-col sm:items-start gap-4 sm:gap-3"
+          >
+            <div
+              className="w-12 h-12 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform"
+              style={{ backgroundColor: "var(--color-primary)" }}
             >
-              <div
-                className="w-12 h-12 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform"
-                style={{ backgroundColor: "var(--color-primary)" }}
-              >
-                <ShoppingBagIcon className="w-6 h-6 text-amber-200" />
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-stone-900">
-                  {language === "mm" ? "ဈေးဝယ်စာရင်း" : "Grocery List"}
-                </h3>
-                <p className="text-xs text-stone-500 mt-0.5">
-                  {language === "mm" ? "ဝယ်ရမည့်ပစ္စည်း ခြစ်မှတ်ရန်" : "Check off items as you shop"}
-                </p>
-              </div>
-            </Link>
+              <ShoppingBagIcon className="w-6 h-6 text-amber-200" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-stone-900">
+                {language === "mm" ? "ဈေးဝယ်စာရင်း" : "Grocery List"}
+              </h3>
+              <p className="text-xs text-stone-500 mt-0.5">
+                {language === "mm" ? "ဝယ်ရမည့်ပစ္စည်း ခြစ်မှတ်ရန်" : "Check off items as you shop"}
+              </p>
+            </div>
+          </Link>
         </div>
       </section>
 
@@ -270,9 +270,57 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* 3. Personalized Health & BMI Recommendations (User Health Profile) */}
+      {/* 6. Featured Authentic Recipes */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {loadingFeatured ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="h-64 bg-stone-100 rounded-2xl animate-pulse border border-stone-200" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {featuredRecipes.map((r) => (
+              <RecipeCard key={r.id} recipe={r} showImage={true} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 7. Cultural Heritage Callout */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-r from-[var(--color-muted)] via-white to-[var(--color-muted)] rounded-3xl p-6 sm:p-8 border border-[var(--color-border)] flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
+          <div className="space-y-3 max-w-xl">
+            <span
+              className="px-3 py-1 rounded-full text-xs font-extrabold text-white inline-block shadow-2xs"
+              style={{ backgroundColor: "var(--color-primary)" }}
+            >
+              {language === "mm" ? "ရာသီစက်ဝန်းနှင့် ရိုးရာဓလေ့" : "Living Seasons Heritage"}
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
+              {language === "mm"
+                ? "မြန်မာ့ပြက္ခဒိန်နှင့် ဟင်းလျာများ၏ သဟဇာတဖြစ်မှု"
+                : "Harmonizing Food with the Myanmar Lunar Calendar"}
+            </h3>
+            <p className="text-sm text-stone-600 leading-relaxed">
+              {language === "mm"
+                ? "မိုးတွင်းဟင်းရည်များ၊ နွေရာသီ မန်ကျည်းရွက်သုပ်၊ မုန့်လုံးရေပေါ် နှင့် အလှူမင်္ဂလာပွဲ ထောပတ်ထမင်း အပါအဝင် မြန်မာ့ဆယ့်နှစ်လရာသီ၏ အစားအသောက်ယဉ်ကျေးမှုကို ဈေးခြင်း တွင် အပြည့်အဝ ဖော်ပြပေးထားပါသည်။"
+                : "Explore how each Myanmar lunar month brings unique seasonal ingredients—from monsoon soups and summer mango salads to Thingyan sweet dumplings and ceremonial feast curries."}
+            </p>
+          </div>
+          <Link
+            href="/planner"
+            className="px-6 py-3.5 text-white font-bold text-sm rounded-xl shadow-md shrink-0 transition-all active:scale-95 hover:opacity-95 hover:shadow-lg"
+            style={{ backgroundColor: "var(--color-primary)" }}
+          >
+            {language === "mm" ? "ယခုပဲ စတင်စီစဉ်မည်" : "Start Meal Planning"}
+          </Link>
+        </div>
+      </section>
+
+      {/* Personalized Health & BMI Recommendations (User Health Profile) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-        <div className="bg-gradient-to-r from-[var(--color-surface)] via-white to-[var(--color-muted)]/40 rounded-3xl p-5 sm:p-6 border border-[var(--color-border)] shadow-md hover:shadow-xl transition-all duration-300">
+        <div className="bg-white/55 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/80 ring-1 ring-[var(--color-primary)]/15 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.1)] hover:shadow-[0_16px_48px_-10px_rgba(0,0,0,0.14)] transition-all duration-300">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4 mb-5">
             <div className="space-y-2 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
@@ -329,169 +377,6 @@ export default function HomePage() {
               ))}
             </div>
           )}
-        </div>
-      </section>
-
-      {/* 4. How Zay Chin Works */}
-      <section className="relative overflow-hidden bg-[var(--color-muted)]/60 border-y border-[var(--color-border)] py-8 sm:py-10 transition-colors duration-500">
-        <div
-          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[36rem] h-48 rounded-full opacity-15 blur-3xl"
-          style={{ backgroundColor: "var(--color-accent)" }}
-        />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="text-center max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
-              {language === "mm" ? "ဈေးခြင်း မည်သို့ အလုပ်လုပ်သနည်း" : "How Zay Chin Works"}
-            </h2>
-          </div>
-
-          <div className="relative">
-            {/* Subtle desktop connector line behind step cards */}
-            <div
-              className="hidden md:block absolute top-11 left-[10%] right-[10%] h-0.5 opacity-30 pointer-events-none"
-              style={{
-                background: "linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary))",
-              }}
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 lg:gap-4 relative">
-              {[
-                {
-                  num: "1",
-                  href: "/planner",
-                  title_en: "Set Your Budget",
-                  title_mm: "ဘတ်ဂျက် သတ်မှတ်ပါ",
-                  desc_en: "Specify your weekly household grocery spending target in MMK.",
-                  desc_mm: "မိသားစု လူဦးရေနှင့် တစ်ပတ်စာ သုံးစွဲလိုသော ကျပ်ငွေပမာဏကို သတ်မှတ်ပါ။",
-                  tag: `${city} Market Rates`,
-                  icon: <CoinsIcon className="w-3.5 h-3.5 shrink-0" />,
-                },
-                {
-                  num: "2",
-                  href: "/recipes",
-                  title_en: "Discover Meals",
-                  title_mm: "ဟင်းလျာများ ရွေးပါ",
-                  desc_en: "Explore seasonal Myanmar curries, comforting broths, and fresh salads.",
-                  desc_mm: "ရာသီဥတုနှင့် လိုက်ဖက်သော မြန်မာ့ရိုးရာ ဟင်းချက်နည်းများကို လေ့လာရှာဖွေပါ။",
-                  tag: "171 Recipes",
-                  icon: <CookingPotIcon className="w-3.5 h-3.5 shrink-0" />,
-                },
-                {
-                  num: "3",
-                  href: "/planner",
-                  title_en: "Plan Your Week",
-                  title_mm: "တစ်ပတ်စာ စီစဉ်ပါ",
-                  desc_en: "Generate optimized weekly meal schedules tailored to your nutrition.",
-                  desc_mm: "နေ့စဉ် မနက်စာ၊ နေ့လယ်စာနှင့် ညစာဇယားကို အာဟာရပြည့်ဝစွာ အလိုအလျောက် ရေးဆွဲပါ။",
-                  tag: "Auto-balanced",
-                  icon: <CalendarIcon className="w-3.5 h-3.5 shrink-0" />,
-                },
-                {
-                  num: "4",
-                  href: "/grocery-list",
-                  title_en: "Generate Grocery List",
-                  title_mm: "ဈေးဝယ်စာရင်း ထုတ်ပါ",
-                  desc_en: "Get an aggregated shopping checklist with real store packages and pantry savings.",
-                  desc_mm: "အိမ်ရှိပစ္စည်းများ စစ်ထုတ်ကာ အထုပ်လိုက် ကျသင့်ငွေနှင့် မီးဖိုချောင်အရန် ချွေတာမှု ရယူပါ။",
-                  tag: "Pantry-adjusted",
-                  icon: <ShoppingBagIcon className="w-3.5 h-3.5 shrink-0" />,
-                },
-              ].map((step, idx) => (
-                <Link
-                  key={step.num}
-                  href={step.href}
-                  style={{ animationDelay: `${idx * 90}ms` }}
-                  className="group animate-step-in relative bg-[var(--color-surface)] p-5 rounded-3xl border border-[var(--color-border)] shadow-sm hover:shadow-xl hover:-translate-y-2 hover:border-[var(--color-primary)]/40 transition-all duration-300 flex flex-col justify-between space-y-4 overflow-hidden"
-                >
-                  {/* Top accent shimmer bar on hover */}
-                  <div
-                    className="absolute top-0 left-0 right-0 h-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    style={{ backgroundColor: "var(--color-primary)" }}
-                  />
-
-                  <div className="space-y-3.5">
-                    {/* Uniform Seasonal Primary Number Box */}
-                    <div className="flex items-center justify-between">
-                      <div
-                        className="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base shadow-md group-hover:scale-110 group-hover:-rotate-3 group-hover:shadow-lg transition-all duration-300"
-                        style={{
-                          backgroundColor: "var(--color-primary)",
-                          color: "var(--color-primary-foreground)",
-                        }}
-                      >
-                        {step.num}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-sm sm:text-base font-bold text-[var(--color-text)] mb-1.5 group-hover:text-[var(--color-primary)] transition-colors">
-                        {language === "mm" ? step.title_mm : step.title_en}
-                      </h3>
-                      <p className="text-xs text-stone-600 leading-relaxed">
-                        {language === "mm" ? step.desc_mm : step.desc_en}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[var(--color-muted)]/70 text-[var(--color-primary)] border border-[var(--color-border)] group-hover:bg-[var(--color-muted)] transition-colors">
-                      {step.icon}
-                      <span>{step.tag}</span>
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Featured Authentic Recipes */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {loadingFeatured ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-64 bg-stone-100 rounded-2xl animate-pulse border border-stone-200" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {featuredRecipes.map((r) => (
-              <RecipeCard key={r.id} recipe={r} showImage={true} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 7. Cultural Heritage Callout */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-[var(--color-muted)] via-white to-[var(--color-muted)] rounded-3xl p-6 sm:p-8 border border-[var(--color-border)] flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
-          <div className="space-y-3 max-w-xl">
-            <span
-              className="px-3 py-1 rounded-full text-xs font-extrabold text-white inline-block shadow-2xs"
-              style={{ backgroundColor: "var(--color-primary)" }}
-            >
-              {language === "mm" ? "ရာသီစက်ဝန်းနှင့် ရိုးရာဓလေ့" : "Living Seasons Heritage"}
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
-              {language === "mm"
-                ? "မြန်မာ့ပြက္ခဒိန်နှင့် ဟင်းလျာများ၏ သဟဇာတဖြစ်မှု"
-                : "Harmonizing Food with the Myanmar Lunar Calendar"}
-            </h3>
-            <p className="text-sm text-stone-600 leading-relaxed">
-              {language === "mm"
-                ? "မိုးတွင်းဟင်းရည်များ၊ နွေရာသီ မန်ကျည်းရွက်သုပ်၊ မုန့်လုံးရေပေါ် နှင့် အလှူမင်္ဂလာပွဲ ထောပတ်ထမင်း အပါအဝင် မြန်မာ့ဆယ့်နှစ်လရာသီ၏ အစားအသောက်ယဉ်ကျေးမှုကို ဈေးခြင်း တွင် အပြည့်အဝ ဖော်ပြပေးထားပါသည်။"
-                : "Explore how each Myanmar lunar month brings unique seasonal ingredients—from monsoon soups and summer mango salads to Thingyan sweet dumplings and ceremonial feast curries."}
-            </p>
-          </div>
-          <Link
-            href="/planner"
-            className="px-6 py-3.5 text-white font-bold text-sm rounded-xl shadow-md shrink-0 transition-all active:scale-95 hover:opacity-95 hover:shadow-lg"
-            style={{ backgroundColor: "var(--color-primary)" }}
-          >
-            {language === "mm" ? "ယခုပဲ စတင်စီစဉ်မည်" : "Start Meal Planning"}
-          </Link>
         </div>
       </section>
     </div>

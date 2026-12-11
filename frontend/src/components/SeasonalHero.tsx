@@ -69,7 +69,7 @@ export function SeasonalHero() {
             {/* Cultural Description & Context */}
             <p
               className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-2xl"
-              style={{ fontFamily: '"MasterpieceYayChanZin", Arial, "Padauk", sans-serif' }}
+              style={language === "mm" ? { fontFamily: '"MasterpieceYayChanZin", Arial, "Padauk", sans-serif' } : undefined}
             >
               {description}
             </p>

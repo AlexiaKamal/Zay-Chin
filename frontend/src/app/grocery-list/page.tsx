@@ -736,23 +736,21 @@ function GroceryListContent() {
       {step === 2 && (
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Step 2 Quick Actions */}
-          <div className="bg-white rounded-2xl px-4 py-3 border border-[var(--color-border)] shadow-2xs">
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={handleCheckAllAtHome}
-                className="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-all active:scale-95"
-              >
-                {language === "mm" ? "အားလုံး ရွေးမည်" : "Check All"}
-              </button>
-              <button
-                type="button"
-                onClick={handleClearAllAtHome}
-                className="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-red-700 text-xs font-bold transition-all active:scale-95"
-              >
-                {language === "mm" ? "အားလုံး ဖျက်မည်" : "Remove All"}
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleCheckAllAtHome}
+              className="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-all active:scale-95"
+            >
+              {language === "mm" ? "အားလုံး ရွေးမည်" : "Check All"}
+            </button>
+            <button
+              type="button"
+              onClick={handleClearAllAtHome}
+              className="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-red-700 text-xs font-bold transition-all active:scale-95"
+            >
+              {language === "mm" ? "အားလုံး ဖျက်မည်" : "Remove All"}
+            </button>
           </div>
 
           {/* List of All Items for Review Toggle */}
